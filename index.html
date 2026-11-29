@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Midnight 3D '05 — BMW Edition (M3 GTR, M5 & M4)</title>
+  <title>BMW Midnight '05 — Gaz/Fren Fizik & Detaylı 3D</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -53,7 +53,7 @@
             HEAT 1
           </span>
         </div>
-        <div class="text-[10px] text-slate-400">A/D veya ◀/▶ Direksiyon • W/S Gaz-Fren • Shift/Space NOS</div>
+        <div class="text-[10px] text-slate-400">W Gaz • S Güçlü Fren • A/D veya ◀/▶ Direksiyon • Shift/Space NOS</div>
       </div>
     </div>
 
@@ -81,7 +81,7 @@
     </div>
   </header>
 
-  <!-- NEAR MISS / DRIFT / COP POPUP -->
+  <!-- POPUP UYARI -->
   <div id="calloutBox" class="hidden pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-20 hud-font text-sm md:text-base font-bold italic tracking-wider px-4 py-1.5 rounded-full bg-slate-950/90 border border-sky-400/60 text-sky-200 shadow-2xl">
   </div>
 
@@ -96,10 +96,10 @@
   <div id="menuModal" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[3px]">
     <div class="bg-slate-950/95 border border-sky-400/35 rounded-3xl p-6 max-w-md w-full text-center shadow-2xl">
       <div id="ovBadge" class="hud-font inline-block px-3 py-0.5 rounded-full bg-sky-400/15 text-sky-300 text-[11px] font-bold tracking-wider mb-2">
-        BMW STREET EDITION • 2003–2010 ATMOSFER
+        BMW STREET EDITION • GERÇEK GAZ & FREN
       </div>
       <h2 id="ovTitle" class="hud-font text-2xl md:text-3xl font-bold italic uppercase text-white mb-1">BMW Seç</h2>
-      <p id="ovDesc" class="text-xs text-slate-400 mb-4">Gece otoyolunda far ışıkları, virajlar ve polis takibiyle sokakları zorla.</p>
+      <p id="ovDesc" class="text-xs text-slate-400 mb-4">Gazı sen verirsin, S ile güçlü fren yaparsın. Gece otoyolunda sınırları zorla.</p>
 
       <!-- BMW KADROSU -->
       <div class="grid grid-cols-3 gap-2 mb-4 text-left">
@@ -154,14 +154,20 @@
     </div>
   </div>
 
-  <!-- MOBİL KONTROLLER -->
-  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex md:hidden gap-2.5 w-76 hud-font">
+  <!-- MOBİL / DOKUNMATİK KONTROLLER -->
+  <div class="fixed bottom-4 left-4 z-20 flex md:hidden gap-2 hud-font">
     <button onpointerdown="keys.left=true" onpointerup="keys.left=false" onpointerleave="keys.left=false"
-      class="flex-1 bg-slate-900/90 border border-slate-700 py-3.5 rounded-xl font-bold text-sm">◀ SOL</button>
-    <button onpointerdown="keys.nos=true" onpointerup="keys.nos=false" onpointerleave="keys.nos=false"
-      class="flex-1 bg-sky-500/25 border border-sky-400/50 text-sky-300 py-3.5 rounded-xl font-bold text-sm">⚡ NOS</button>
+      class="bg-slate-900/90 border border-slate-700 px-3.5 py-3 rounded-xl font-bold text-xs">◀</button>
     <button onpointerdown="keys.right=true" onpointerup="keys.right=false" onpointerleave="keys.right=false"
-      class="flex-1 bg-slate-900/90 border border-slate-700 py-3.5 rounded-xl font-bold text-sm">SAĞ ▶</button>
+      class="bg-slate-900/90 border border-slate-700 px-3.5 py-3 rounded-xl font-bold text-xs">▶</button>
+  </div>
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex md:hidden gap-2 hud-font">
+    <button onpointerdown="keys.down=true" onpointerup="keys.down=false" onpointerleave="keys.down=false"
+      class="bg-rose-500/25 border border-rose-400/50 text-rose-200 px-3.5 py-3 rounded-xl font-bold text-xs">🛑 FREN</button>
+    <button onpointerdown="keys.up=true" onpointerup="keys.up=false" onpointerleave="keys.up=false"
+      class="bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 px-3.5 py-3 rounded-xl font-bold text-xs">⛽ GAZ</button>
+    <button onpointerdown="keys.nos=true" onpointerup="keys.nos=false" onpointerleave="keys.nos=false"
+      class="bg-sky-500/25 border border-sky-400/50 text-sky-200 px-3.5 py-3 rounded-xl font-bold text-xs">⚡ NOS</button>
   </div>
 
   <script>
@@ -174,8 +180,11 @@
         stripeColor: 0x1e40af,
         trimColor: 0x0f172a,
         neonColor: 0x38bdf8,
-        topSpeed: 1.04,
-        steerSpeed: 0.16,
+        maxSpeed: 1.18,
+        accel: 0.015,
+        brakePower: 0.036,
+        coastDrag: 0.0055,
+        steerSpeed: 0.165,
         nosRegen: 0.28,
         nosBurn: 0.9
       },
@@ -185,10 +194,13 @@
         stripeColor: 0xf59e0b,
         trimColor: 0x090d16,
         neonColor: 0xfbbf24,
-        topSpeed: 1.14,
-        steerSpeed: 0.138,
+        maxSpeed: 1.32,
+        accel: 0.017,
+        brakePower: 0.038,
+        coastDrag: 0.0052,
+        steerSpeed: 0.145,
         nosRegen: 0.24,
-        nosBurn: 0.96
+        nosBurn: 0.95
       },
       m4: {
         name: "BMW M4 Comp",
@@ -196,8 +208,11 @@
         stripeColor: 0x090d16,
         trimColor: 0x111827,
         neonColor: 0x60a5fa,
-        topSpeed: 1.09,
-        steerSpeed: 0.168,
+        maxSpeed: 1.25,
+        accel: 0.018,
+        brakePower: 0.04,
+        coastDrag: 0.0058,
+        steerSpeed: 0.172,
         nosRegen: 0.36,
         nosBurn: 0.84
       }
@@ -246,8 +261,8 @@
         masterGain = actx.createGain();
         osc1.type = "sawtooth";
         osc2.type = "triangle";
-        osc1.frequency.value = 60;
-        osc2.frequency.value = 120;
+        osc1.frequency.value = 45;
+        osc2.frequency.value = 90;
         masterGain.gain.value = 0.0001;
         osc1.connect(masterGain);
         osc2.connect(masterGain);
@@ -263,16 +278,17 @@
         masterGain.gain.setTargetAtTime(0.0001, actx.currentTime, 0.05);
       }
     }
-    function updateAudio(normSpeed, boosting, active) {
+    function updateAudio(normSpeed, boosting, braking, active) {
       if (!soundOn || !actx || !masterGain) return;
       if (!active) {
         masterGain.gain.setTargetAtTime(0.0001, actx.currentTime, 0.08);
         return;
       }
-      const f1 = 56 + normSpeed * 98 + (boosting ? 42 : 0);
+      const brakeDip = braking ? -14 : 0;
+      const f1 = Math.max(40, 44 + normSpeed * 96 + (boosting ? 42 : 0) + brakeDip);
       osc1.frequency.setTargetAtTime(f1, actx.currentTime, 0.05);
       osc2.frequency.setTargetAtTime(f1 * 2.04, actx.currentTime, 0.05);
-      masterGain.gain.setTargetAtTime(0.024 + normSpeed * 0.026 + (boosting ? 0.018 : 0), actx.currentTime, 0.06);
+      masterGain.gain.setTargetAtTime(0.012 + normSpeed * 0.028 + (boosting ? 0.018 : 0), actx.currentTime, 0.06);
     }
 
     // Prosedürel Asfalt Dokusu
@@ -322,9 +338,8 @@
     dirLight.position.set(7, 16, 10);
     scene.add(dirLight);
 
-    // Ön Far SpotLight
     const headLight = new THREE.SpotLight(0xfef08a, 1.8, 34, Math.PI / 5, 0.55, 1.1);
-    headLight.position.set(0, 1.2, 2.2);
+    headLight.position.set(0, 1.15, 2.2);
     headLight.target.position.set(0, 0, -18);
     scene.add(headLight, headLight.target);
 
@@ -345,7 +360,7 @@
     }
     scene.add(skyline);
 
-    // Parçalı Yol + Üst Geçit Kemerleri
+    // Parçalı Yol + Bariyer + Lambalar + Üst Geçit
     const asphaltTex = createAsphaltTexture();
     const SEGMENTS = 38;
     const SEG_LEN = 4.2;
@@ -359,7 +374,6 @@
 
     for (let i = 0; i < SEGMENTS; i++) {
       const seg = new THREE.Group();
-
       const asphalt = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.2, SEG_LEN + 0.12), roadMat);
       asphalt.position.y = -0.1;
       seg.add(asphalt);
@@ -390,7 +404,6 @@
         }
       }
 
-      // Üst geçit köprüsü
       if (i % 14 === 0 && i > 0) {
         const span = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.55, 1.3), archMat);
         span.position.set(0, 5.2, 0);
@@ -402,66 +415,119 @@
       roadSegments.push(seg);
     }
 
+    // Çok Katmanlı ve Eğimli Araç Modeli (Kutu yığını yerine gerçek otomobil formu)
     function createBMWCar({ bodyColor, stripeColor, trimColor = 0x0f172a, neonColor = null, isPolice = false, isPlayer = false }) {
       const car = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.22, metalness: 0.7 });
+      const darkTrimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.45, metalness: 0.35 });
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: isPolice ? 0xe2e8f0 : 0x08101d,
+        roughness: 0.12,
+        metalness: 0.85
+      });
 
-      // Şasi & yan etek
-      const lower = new THREE.Mesh(
-        new THREE.BoxGeometry(1.72, 0.42, 3.65),
-        new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.25, metalness: 0.65 })
-      );
-      lower.position.y = 0.42;
-      car.add(lower);
+      // 1. Alçak ön burun & tampon (eğimli ön profil)
+      const frontNose = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.28, 1.15), bodyMat);
+      frontNose.position.set(0, 0.31, -1.32);
+      frontNose.rotation.x = 0.06;
+      car.add(frontNose);
 
-      const skirtL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 2.4), new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.5 }));
-      skirtL.position.set(-0.88, 0.24, 0.1);
+      // Ön splitter / alt dudak
+      const frontLip = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.55), darkTrimMat);
+      frontLip.position.set(0, 0.17, -1.68);
+      car.add(frontLip);
+
+      // 2. Orta gövde & arka omuz hattı
+      const midBody = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.38, 2.35), bodyMat);
+      midBody.position.set(0, 0.42, 0.42);
+      car.add(midBody);
+
+      // Yan marşpiyel (side skirt)
+      const skirtL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 2.15), darkTrimMat);
+      skirtL.position.set(-0.91, 0.21, 0.08);
       const skirtR = skirtL.clone();
-      skirtR.position.x = 0.88;
+      skirtR.position.x = 0.91;
       car.add(skirtL, skirtR);
 
-      // Eğimli üst kabin & tavan
-      const cabin = new THREE.Mesh(
-        new THREE.BoxGeometry(1.36, 0.4, 1.75),
-        new THREE.MeshStandardMaterial({ color: isPolice ? 0xf8fafc : 0x0b101b, roughness: 0.18, metalness: 0.75 })
-      );
-      cabin.position.set(0, 0.8, -0.15);
-      car.add(cabin);
+      // Yan aynalar
+      const mirrorGeo = new THREE.BoxGeometry(0.24, 0.1, 0.14);
+      const mirL = new THREE.Mesh(mirrorGeo, bodyMat);
+      mirL.position.set(-1.0, 0.68, -0.52);
+      const mirR = mirL.clone();
+      mirR.position.x = 1.0;
+      car.add(mirL, mirR);
 
-      // Böbrek ızgara / ön tampon detayı
-      const grille = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.18, 0.08), new THREE.MeshBasicMaterial({ color: 0x090d16 }));
-      grille.position.set(0, 0.42, -1.84);
-      car.add(grille);
+      // 3. Tavan & eğimli ön/arka camlar (gerçek fastback/coupe tavan çizgisi)
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.24, 1.12), bodyMat);
+      roof.position.set(0, 0.86, 0.05);
+      car.add(roof);
 
-      // Yarış şeritleri
+      const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.26, 0.72), glassMat);
+      windshield.position.set(0, 0.76, -0.66);
+      windshield.rotation.x = 0.48;
+      car.add(windshield);
+
+      const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.24, 0.78), glassMat);
+      rearGlass.position.set(0, 0.75, 0.92);
+      rearGlass.rotation.x = -0.44;
+      car.add(rearGlass);
+
+      // 4. Böbrek ızgara & ön farlar
+      const kidneyL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.08), new THREE.MeshBasicMaterial({ color: 0x05080f }));
+      kidneyL.position.set(-0.14, 0.36, -1.89);
+      const kidneyR = kidneyL.clone();
+      kidneyR.position.x = 0.14;
+      car.add(kidneyL, kidneyR);
+
+      const headBulbMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+      const hL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.1, 0.08), headBulbMat);
+      hL.position.set(-0.62, 0.39, -1.86);
+      hL.rotation.y = 0.12;
+      const hR = hL.clone();
+      hR.position.x = 0.62;
+      hR.rotation.y = -0.12;
+      car.add(hL, hR);
+
+      // 5. Yarış şeritleri
       if (stripeColor !== null) {
-        const st1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.025, 3.66), new THREE.MeshBasicMaterial({ color: stripeColor }));
-        st1.position.set(-0.24, 0.64, 0);
+        const st1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 2.8), new THREE.MeshBasicMaterial({ color: stripeColor }));
+        st1.position.set(-0.24, 0.62, -0.15);
+        st1.rotation.x = 0.03;
         const st2 = st1.clone();
         st2.position.x = 0.24;
         car.add(st1, st2);
       }
 
-      // GT Spoyler & çift ayak
+      // 6. Arka GT Spoyler & çift ayak + çift egzoz
       if (isPlayer || !isPolice) {
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.065, 0.3), new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.4 }));
-        wing.position.set(0, 0.92, 1.62);
-        const strutL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.28, 0.14), new THREE.MeshBasicMaterial({ color: 0x1e293b }));
-        strutL.position.set(-0.56, 0.76, 1.62);
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.055, 0.28), darkTrimMat);
+        wing.position.set(0, 0.88, 1.56);
+        wing.rotation.x = 0.08;
+        const strutL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.14), darkTrimMat);
+        strutL.position.set(-0.58, 0.72, 1.56);
         const strutR = strutL.clone();
-        strutR.position.x = 0.56;
+        strutR.position.x = 0.58;
         car.add(wing, strutL, strutR);
       }
 
-      // 4 Tekerlek + jant halkası
+      const exMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
+      const exL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.22, 8), exMat);
+      exL.rotation.x = Math.PI / 2;
+      exL.position.set(-0.46, 0.2, 1.62);
+      const exR = exL.clone();
+      exR.position.x = 0.46;
+      car.add(exL, exR);
+
+      // 7. 4 Tekerlek + jant
       const wheels = [];
       const wGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.28, 16);
       wGeo.rotateZ(Math.PI / 2);
       const wMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.82 });
-      const rimGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.3, 10);
+      const rimGeo = new THREE.CylinderGeometry(0.21, 0.21, 0.3, 12);
       rimGeo.rotateZ(Math.PI / 2);
-      const rimMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.85, roughness: 0.2 });
 
-      for (const wx of [-0.86, 0.86]) {
+      for (const wx of [-0.9, 0.9]) {
         for (const wz of [-1.15, 1.15]) {
           const wGroup = new THREE.Group();
           const tire = new THREE.Mesh(wGeo, wMat);
@@ -474,25 +540,19 @@
       }
       car.userData.wheels = wheels;
 
-      // Ön farlar ve arka stoplar
-      const headBulbMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
-      const hL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.06), headBulbMat);
-      hL.position.set(-0.58, 0.46, -1.84);
-      const hR = hL.clone();
-      hR.position.x = 0.58;
-      car.add(hL, hR);
-
-      const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-      const tL = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.13, 0.06), tailMat);
-      tL.position.set(-0.55, 0.5, 1.84);
+      // 8. Arka stoplar (normal ve fren parlaklığı için referans saklanır)
+      const tailMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+      const tL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.07), tailMat);
+      tL.position.set(-0.58, 0.48, 1.61);
       const tR = tL.clone();
-      tR.position.x = 0.55;
+      tR.position.x = 0.58;
       car.add(tL, tR);
+      car.userData.tailMat = tailMat;
 
       if (neonColor) {
         const neon = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.9, 3.65),
-          new THREE.MeshBasicMaterial({ color: neonColor, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
+          new THREE.PlaneGeometry(1.9, 3.5),
+          new THREE.MeshBasicMaterial({ color: neonColor, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
         );
         neon.rotation.x = -Math.PI / 2;
         neon.position.y = 0.03;
@@ -501,21 +561,21 @@
 
       if (isPlayer) {
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.92 });
-        const fL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.9, 8), flameMat);
+        const fL = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.88, 8), flameMat);
         fL.rotation.x = Math.PI / 2;
-        fL.position.set(-0.44, 0.3, 2.15);
+        fL.position.set(-0.46, 0.22, 1.95);
         fL.visible = false;
         const fR = fL.clone();
-        fR.position.x = 0.44;
+        fR.position.x = 0.46;
         car.add(fL, fR);
         car.userData.flames = [fL, fR];
       }
 
       if (isPolice) {
-        const barRed = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.22), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-        barRed.position.set(-0.26, 1.08, -0.15);
-        const barBlue = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.22), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
-        barBlue.position.set(0.26, 1.08, -0.15);
+        const barRed = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.2), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        barRed.position.set(-0.26, 1.02, 0.02);
+        const barBlue = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.2), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
+        barBlue.position.set(0.26, 1.02, 0.02);
         car.add(barRed, barBlue);
         car.userData.siren = [barRed, barBlue];
       }
@@ -531,7 +591,6 @@
     rivalMesh.visible = false;
     scene.add(rivalMesh);
 
-    // Drift duman parçacıkları
     const smokeGroup = new THREE.Group();
     scene.add(smokeGroup);
     const smokeParts = [];
@@ -556,9 +615,9 @@
     let score = 0;
     let rivalScore = 0;
     let distance = 0;
-    let speed = 0.5;
+    let speed = 0; // Başlangıçta gaz basılmadan 0'dan başlar
     let nos = 100;
-    let spawnTimer = 20;
+    let spawnTimer = 22;
     let copTimer = 240;
     let roadCurvePhase = 0;
     let calloutTimer = null;
@@ -702,9 +761,9 @@
       score = 0;
       rivalScore = 0;
       distance = 0;
-      speed = 0.52;
+      speed = 0; // Gaz verilmeden ilerlemez
       nos = 100;
-      spawnTimer = 22;
+      spawnTimer = 24;
       copTimer = 240;
       roadCurvePhase = 0;
 
@@ -715,7 +774,7 @@
 
     function endRace() {
       running = false;
-      updateAudio(0, false, false);
+      updateAudio(0, false, false, false);
       document.getElementById("nosVignette").style.opacity = "0";
       if (score > bestScore) {
         bestScore = score;
@@ -748,7 +807,7 @@
         mesh,
         laneX,
         z,
-        relSpeed: forcePolice ? (0.34 + Math.random() * 0.12) : (0.24 + Math.random() * 0.14),
+        relSpeed: forcePolice ? (0.28 + Math.random() * 0.1) : (0.18 + Math.random() * 0.12),
         isPolice: forcePolice,
         nearMissed: false,
         phase: Math.random() * 6
@@ -762,20 +821,48 @@
       requestAnimationFrame(loop);
 
       const cfg = BMW_GARAGE[chosenCar] || BMW_GARAGE.m3gtr;
-      const boosting = keys.nos && nos > 1.2;
+      const boosting = keys.nos && nos > 1.2 && speed > 0.08;
       if (boosting) nos = Math.max(0, nos - cfg.nosBurn);
       else nos = Math.min(100, nos + cfg.nosRegen);
 
       const heat = getHeat();
-      const throttle = keys.up ? 1.18 : (keys.down ? 0.62 : 1.0);
-      const targetSpeed = cfg.topSpeed * 0.64 * throttle + (boosting ? 0.48 : 0) + (heat - 1) * 0.045;
-      speed += (targetSpeed - speed) * 0.085;
+      const effectiveMaxSpeed = cfg.maxSpeed + (heat - 1) * 0.04 + (boosting ? 0.34 : 0);
+
+      // GERÇEK GAZ & GÜÇLÜ FREN KONTROLÜ:
+      // Gaz (W / Yukarı) basılı değilse otomatik gaz yoktur; yalnızca sürtünme ve fren etki eder.
+      if (keys.up) {
+        speed += cfg.accel;
+      } else if (!boosting) {
+        speed -= cfg.coastDrag;
+      }
+
+      if (boosting) {
+        speed += cfg.accel * 1.45;
+      }
+
+      if (keys.down) {
+        // Güçlü fren: hızı çok daha hızlı düşürür
+        speed -= cfg.brakePower;
+        if (speed > 0.15 && Math.random() < 0.35) {
+          spawnSmoke(playerMesh.position.x, playerMesh.position.z);
+        }
+      }
+
+      speed = Math.max(0, Math.min(effectiveMaxSpeed, speed));
+
+      // Stop lambalarının frende parlak yanması
+      if (playerMesh.userData.tailMat) {
+        playerMesh.userData.tailMat.color.setHex(keys.down ? 0xff4d4d : 0x991b1b);
+      }
 
       let curLaneX = playerMesh.userData.laneX || 0;
       const steering = (keys.left ? -1 : 0) + (keys.right ? 1 : 0);
-      if (steering !== 0) {
-        curLaneX += steering * cfg.steerSpeed;
-        if (Math.random() < 0.45) spawnSmoke(playerMesh.position.x, playerMesh.position.z);
+      if (steering !== 0 && speed > 0.03) {
+        const steerFactor = Math.min(1, speed / 0.35);
+        curLaneX += steering * cfg.steerSpeed * steerFactor;
+        if (speed > 0.35 && Math.random() < 0.45) {
+          spawnSmoke(playerMesh.position.x, playerMesh.position.z);
+        }
       }
       curLaneX = Math.max(-4.55, Math.min(4.55, curLaneX));
       playerMesh.userData.laneX = curLaneX;
@@ -783,13 +870,12 @@
       roadCurvePhase += speed * 0.018;
       playerMesh.position.x = curLaneX + getCurveOffsetAtZ(playerMesh.position.z, roadCurvePhase);
 
-      // Gövde yatışı (roll) ve gaz/fren yığılması (pitch)
-      const targetYaw = -steering * 0.13;
-      const targetRoll = -steering * 0.075;
-      const targetPitch = keys.up || boosting ? -0.025 : (keys.down ? 0.03 : 0);
+      const targetYaw = -steering * 0.13 * Math.min(1, speed / 0.25);
+      const targetRoll = -steering * 0.075 * Math.min(1, speed / 0.25);
+      const targetPitch = (keys.up || boosting) ? -0.025 : (keys.down ? 0.038 : 0);
       playerMesh.rotation.y += (targetYaw - playerMesh.rotation.y) * 0.2;
       playerMesh.rotation.z += (targetRoll - playerMesh.rotation.z) * 0.2;
-      playerMesh.rotation.x += (targetPitch - playerMesh.rotation.x) * 0.18;
+      playerMesh.rotation.x += (targetPitch - playerMesh.rotation.x) * 0.22;
 
       if (playerMesh.userData.wheels) {
         playerMesh.userData.wheels.forEach(w => { w.rotation.x -= speed * 0.58; });
@@ -801,11 +887,9 @@
         });
       }
 
-      // Far ışığını aracın önüne hizala
       headLight.position.set(playerMesh.position.x, 1.1, playerMesh.position.z - 1.5);
       headLight.target.position.set(playerMesh.position.x * 0.8, 0, playerMesh.position.z - 18);
 
-      // Duman güncelle
       for (let i = smokeParts.length - 1; i >= 0; i--) {
         const sp = smokeParts[i];
         sp.life -= 0.04;
@@ -819,8 +903,7 @@
         }
       }
 
-      // Kamera FOV & takip
-      const targetFov = boosting ? 75 : (62 + speed * 5.2);
+      const targetFov = boosting ? 75 : (62 + speed * 4.8);
       camera.fov += (targetFov - camera.fov) * 0.1;
       camera.updateProjectionMatrix();
       camera.position.x += (playerMesh.position.x * 0.72 - camera.position.x) * 0.14;
@@ -837,8 +920,7 @@
         seg.position.x = getCurveOffsetAtZ(seg.position.z, roadCurvePhase);
       }
 
-      // Azaltılmış trafik (maksimum 4 araç)
-      spawnTimer -= speed * 1.3;
+      spawnTimer -= Math.max(0.15, speed * 1.3);
       if (spawnTimer <= 0 && trafficList.length < 4) {
         spawnTrafficEntity(false);
         spawnTimer = Math.max(24, 38 - heat * 2.2);
@@ -886,8 +968,10 @@
         }
       }
 
-      score += boosting ? 3 : 1;
-      distance += speed * 0.45;
+      if (speed > 0.05) {
+        score += boosting ? 3 : 1;
+        distance += speed * 0.45;
+      }
 
       telemetryCounter++;
       if (gameMode === "online" && telemetryCounter % 6 === 0) {
@@ -895,13 +979,13 @@
       }
 
       document.getElementById("scoreVal").textContent = score;
-      document.getElementById("speedVal").textContent = `${Math.round(speed * 260)} KM/H`;
+      document.getElementById("speedVal").textContent = `${Math.round(speed * 255)} KM/H`;
       document.getElementById("nosVal").textContent = `${Math.round(nos)}%`;
       document.getElementById("nosBar").style.width = `${Math.round(nos)}%`;
       document.getElementById("distVal").textContent = `${Math.round(distance)}m`;
       document.getElementById("heatPill").textContent = `HEAT ${heat}`;
 
-      updateAudio(Math.min(1, speed / 1.5), boosting, true);
+      updateAudio(Math.min(1, speed / 1.4), boosting, keys.down, true);
       renderer.render(scene, camera);
     }
 
