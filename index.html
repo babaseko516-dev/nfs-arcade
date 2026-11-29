@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BMW Midnight '05 — Gaz/Fren Fizik & Detaylı 3D</title>
+  <title>BMW Underground '05 — Sunset Highway & Garage</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: #03050c;
+      background: #090712;
       color: #f8fafc;
       margin: 0;
       overflow: hidden;
@@ -37,96 +37,107 @@
   <div id="nosVignette" class="pointer-events-none fixed inset-0 opacity-0 transition-opacity duration-150"
     style="background: radial-gradient(circle at center, transparent 50%, rgba(56, 189, 248, 0.25) 100%);"></div>
 
-  <!-- ÜST HUD -->
-  <header class="relative z-10 max-w-5xl mx-auto p-3 md:p-4 flex flex-wrap items-center justify-between gap-2">
-    <div class="bg-slate-950/80 backdrop-blur-md border border-sky-400/25 rounded-2xl px-3.5 py-2 flex items-center gap-3 shadow-xl">
-      <div class="w-9 h-9 rounded-xl bg-sky-400/15 border border-sky-400/40 flex items-center justify-center text-base">
-        🏁
+  <!-- SOL ÜST KOMPAKT RADAR / DURUM KUTUSU -->
+  <aside class="fixed top-3 left-3 z-10 bg-slate-950/75 backdrop-blur-md border border-white/15 rounded-2xl p-2.5 w-36 shadow-xl">
+    <div class="flex items-center justify-between text-[10px] hud-font text-amber-300 mb-1">
+      <span>RADAR</span>
+      <span id="heatPill" class="text-rose-300">HEAT 1</span>
+    </div>
+    <div class="relative h-20 rounded-xl bg-slate-900/90 border border-white/10 overflow-hidden">
+      <div class="absolute inset-x-0 top-1/2 h-px bg-white/10"></div>
+      <div class="absolute inset-y-0 left-1/2 w-px bg-white/10"></div>
+      <div id="radarPlayerDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+      <div id="radarBlips"></div>
+    </div>
+    <div class="mt-1.5 flex items-center justify-between text-[10px] hud-font text-slate-300">
+      <span id="modeTag" class="text-emerald-300">SOLO</span>
+      <span id="scoreVal" class="text-amber-300 font-bold">0</span>
+    </div>
+  </aside>
+
+  <!-- SAĞ ÜST NFSU2 TARZI KISAYOL & TELEMETRİ PANELİ -->
+  <aside class="fixed top-3 right-3 z-10 bg-slate-950/80 backdrop-blur-md border border-white/15 rounded-2xl p-3 w-52 shadow-xl space-y-2">
+    <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+      <span class="text-xs font-extrabold text-white truncate">Hoş geldin, Kaan</span>
+      <button id="audioToggleBtn" onclick="toggleSound()" class="text-xs px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700">🔊</button>
+    </div>
+
+    <div class="space-y-1 text-[11px] hud-font text-slate-300">
+      <div class="flex items-center justify-between">
+        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 text-[10px] font-bold">W / S</span>
+        <span>Gaz / Güçlü Fren</span>
       </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="hud-font text-sm md:text-base font-bold italic uppercase tracking-wider text-white">BMW Midnight '05</span>
-          <span id="modeTag" class="hud-font px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">
-            SOLO
-          </span>
-          <span id="heatPill" class="hud-font px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-[10px] font-bold text-rose-300">
-            HEAT 1
-          </span>
-        </div>
-        <div class="text-[10px] text-slate-400">W Gaz • S Güçlü Fren • A/D veya ◀/▶ Direksiyon • Shift/Space NOS</div>
+      <div class="flex items-center justify-between">
+        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-[10px] font-bold">SHIFT</span>
+        <span>NOS Boost</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 text-[10px] font-bold">ESC</span>
+        <span>Menü / Duraklat</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-purple-300 text-[10px] font-bold">F12</span>
+        <span>Ekran Görüntüsü</span>
       </div>
     </div>
 
-    <div class="bg-slate-950/80 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2 flex items-center gap-3 hud-font text-xs shadow-xl">
-      <div><span class="text-slate-400">SKOR</span> <strong id="scoreVal" class="text-amber-300 ml-0.5">0</strong></div>
-      <div class="h-4 w-px bg-slate-800"></div>
-      <div id="rivalHudBox" class="hidden">
-        <span class="text-slate-400">RAKİP</span> <strong id="rivalScoreVal" class="text-fuchsia-300 ml-0.5">0</strong>
-        <div class="h-4 w-px bg-slate-800 inline-block mx-2"></div>
+    <div class="pt-1.5 border-t border-white/10 hud-font">
+      <div class="flex items-baseline justify-between">
+        <span id="speedVal" class="text-base font-bold italic text-emerald-400">0 KM/H</span>
+        <span id="distVal" class="text-[11px] text-slate-400">0m</span>
       </div>
-      <div><strong id="speedVal" class="text-emerald-400">0 KM/H</strong></div>
-      <div class="h-4 w-px bg-slate-800"></div>
-      <div class="w-20 md:w-24">
-        <div class="flex justify-between text-[10px] text-sky-300">
-          <span>NOS</span>
-          <span id="nosVal">100%</span>
-        </div>
-        <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5">
-          <div id="nosBar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-200 w-full"></div>
-        </div>
+      <div class="flex justify-between text-[10px] text-sky-300 mt-1">
+        <span>NOS</span>
+        <span id="nosVal">100%</span>
       </div>
-      <button id="audioToggleBtn" onclick="toggleSound()" class="bg-slate-900 border border-slate-700 hover:border-slate-500 rounded-xl px-2.5 py-1.5 text-xs">
-        🔊
-      </button>
+      <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5">
+        <div id="nosBar" class="h-full bg-gradient-to-r from-sky-400 to-amber-300 w-full"></div>
+      </div>
+      <div id="rivalHudBox" class="hidden mt-1.5 pt-1 border-t border-white/10 flex justify-between text-[10px] text-fuchsia-300">
+        <span>RAKİP SKOR</span>
+        <strong id="rivalScoreVal">0</strong>
+      </div>
     </div>
-  </header>
+  </aside>
 
   <!-- POPUP UYARI -->
-  <div id="calloutBox" class="hidden pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-20 hud-font text-sm md:text-base font-bold italic tracking-wider px-4 py-1.5 rounded-full bg-slate-950/90 border border-sky-400/60 text-sky-200 shadow-2xl">
-  </div>
-
-  <!-- ALT TELEMETRİ -->
-  <div class="fixed bottom-3 right-4 z-10 hidden md:flex items-center gap-3 bg-slate-950/75 backdrop-blur-md border border-white/10 rounded-xl px-3.5 py-1.5 hud-font text-xs text-slate-400">
-    <span>MESAFE: <strong id="distVal" class="text-slate-200">0m</strong></span>
-    <span>•</span>
-    <span>REKOR: <strong id="bestVal" class="text-amber-300">0</strong></span>
+  <div id="calloutBox" class="hidden pointer-events-none fixed top-24 left-1/2 -translate-x-1/2 z-20 hud-font text-sm md:text-base font-bold italic tracking-wider px-4 py-1.5 rounded-full bg-slate-950/90 border border-amber-400/60 text-amber-300 shadow-2xl">
   </div>
 
   <!-- ANA MENÜ / ONLINE ODA / YARIŞ SONU -->
-  <div id="menuModal" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[3px]">
-    <div class="bg-slate-950/95 border border-sky-400/35 rounded-3xl p-6 max-w-md w-full text-center shadow-2xl">
-      <div id="ovBadge" class="hud-font inline-block px-3 py-0.5 rounded-full bg-sky-400/15 text-sky-300 text-[11px] font-bold tracking-wider mb-2">
-        BMW STREET EDITION • GERÇEK GAZ & FREN
+  <div id="menuModal" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]">
+    <div class="bg-slate-950/92 border border-amber-400/35 rounded-3xl p-6 max-w-md w-full text-center shadow-2xl">
+      <div id="ovBadge" class="hud-font inline-block px-3 py-0.5 rounded-full bg-amber-400/15 text-amber-300 text-[11px] font-bold tracking-wider mb-2">
+        UNDERGROUND SUNSET & HIGHWAY • BMW EDITION
       </div>
       <h2 id="ovTitle" class="hud-font text-2xl md:text-3xl font-bold italic uppercase text-white mb-1">BMW Seç</h2>
-      <p id="ovDesc" class="text-xs text-slate-400 mb-4">Gazı sen verirsin, S ile güçlü fren yaparsın. Gece otoyolunda sınırları zorla.</p>
+      <p id="ovDesc" class="text-xs text-slate-400 mb-4">Alaca karanlık otoyol ve üst geçit altında gazı sen ver, S ile güçlü fren yap.</p>
 
       <!-- BMW KADROSU -->
       <div class="grid grid-cols-3 gap-2 mb-4 text-left">
         <button type="button" id="card_m3gtr" onclick="selectCar('m3gtr')"
-          class="car-card p-2.5 rounded-2xl border-2 border-sky-400 bg-sky-400/10 transition">
+          class="car-card p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-400/10 transition">
           <div class="hud-font text-xs font-bold text-sky-300">M3 GTR</div>
           <div class="text-[10px] text-slate-300">Gümüş / Mavi</div>
-          <div class="mt-1.5 text-[9px] text-slate-400 hud-font">DENGELİ • GT KANAT</div>
+          <div class="mt-1 text-[9px] text-slate-400 hud-font">DENGELİ • GT KANAT</div>
         </button>
 
         <button type="button" id="card_m5" onclick="selectCar('m5')"
           class="car-card p-2.5 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
           <div class="hud-font text-xs font-bold text-amber-300">M5 E60</div>
           <div class="text-[10px] text-slate-300">Siyah / V10</div>
-          <div class="mt-1.5 text-[9px] text-slate-400 hud-font">YÜKSEK SON HIZ</div>
+          <div class="mt-1 text-[9px] text-slate-400 hud-font">YÜKSEK SON HIZ</div>
         </button>
 
         <button type="button" id="card_m4" onclick="selectCar('m4')"
           class="car-card p-2.5 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
           <div class="hud-font text-xs font-bold text-indigo-300">M4 COMP</div>
           <div class="text-[10px] text-slate-300">Mavi / Karbon</div>
-          <div class="mt-1.5 text-[9px] text-slate-400 hud-font">KESKİN VİRAJ & NOS</div>
+          <div class="mt-1 text-[9px] text-slate-400 hud-font">KESKİN VİRAJ & NOS</div>
         </button>
       </div>
 
-      <!-- SOLO YARIŞ -->
-      <button onclick="startRace('solo')" class="hud-font w-full bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold italic uppercase tracking-wider py-3 rounded-2xl text-sm transition shadow-lg shadow-sky-400/20 mb-3">
+      <button onclick="startRace('solo')" class="hud-font w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold italic uppercase tracking-wider py-3 rounded-2xl text-sm transition shadow-lg shadow-amber-400/20 mb-3">
         Yarışı Başlat ➔
       </button>
 
@@ -150,6 +161,10 @@
           class="w-full bg-fuchsia-500 disabled:bg-slate-800 disabled:text-slate-500 hover:bg-fuchsia-400 text-white font-extrabold py-2.5 rounded-xl text-xs transition">
           Rakip Bağlanınca Online Yarışı Başlat
         </button>
+      </div>
+
+      <div class="mt-3 text-[11px] text-slate-500 hud-font">
+        REKOR: <strong id="bestVal" class="text-amber-300">0</strong>
       </div>
     </div>
   </div>
@@ -222,18 +237,39 @@
     function selectCar(id) {
       chosenCar = id;
       document.querySelectorAll(".car-card").forEach(el => {
-        el.classList.remove("border-sky-400", "bg-sky-400/10");
+        el.classList.remove("border-amber-400", "bg-amber-400/10");
         el.classList.add("border-slate-800", "bg-slate-900/85");
       });
       const target = document.getElementById("card_" + id);
       if (target) {
         target.classList.remove("border-slate-800", "bg-slate-900/85");
-        target.classList.add("border-sky-400", "bg-sky-400/10");
+        target.classList.add("border-amber-400", "bg-amber-400/10");
       }
     }
 
     const keys = { left: false, right: false, up: false, down: false, nos: false };
     window.addEventListener("keydown", e => {
+      if (e.key === "F12") {
+        e.preventDefault();
+        takeScreenshot();
+        return;
+      }
+      if (e.key === "Escape") {
+        const modal = document.getElementById("menuModal");
+        if (running) {
+          running = false;
+          updateAudio(0, false, false, false);
+          document.getElementById("ovBadge").textContent = "DURAKLATILDI • ESC MENÜ";
+          document.getElementById("ovTitle").textContent = "Yarış Duraklatıldı";
+          document.getElementById("ovDesc").textContent = "Devam etmek için aracı seçip butona bas.";
+          modal.classList.remove("hidden");
+        } else if (!modal.classList.contains("hidden") && speed > 0) {
+          modal.classList.add("hidden");
+          running = true;
+          loop();
+        }
+        return;
+      }
       const k = e.key.toLowerCase();
       if (k === "arrowleft" || k === "a") keys.left = true;
       if (k === "arrowright" || k === "d") keys.right = true;
@@ -291,19 +327,35 @@
       masterGain.gain.setTargetAtTime(0.012 + normSpeed * 0.028 + (boosting ? 0.018 : 0), actx.currentTime, 0.06);
     }
 
+    // NFSU2 Tarzı Akşam / Gün Batımı Gökyüzü Dokusu
+    function createSunsetSkyTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 256;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0.0, "#140b24");
+      grad.addColorStop(0.45, "#4c1d4b");
+      grad.addColorStop(0.75, "#9a3412");
+      grad.addColorStop(1.0, "#f59e0b");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 256);
+      return new THREE.CanvasTexture(c);
+    }
+
     // Prosedürel Asfalt Dokusu
     function createAsphaltTexture() {
       const c = document.createElement("canvas");
       c.width = 256;
       c.height = 256;
       const g = c.getContext("2d");
-      g.fillStyle = "#121722";
+      g.fillStyle = "#161922";
       g.fillRect(0, 0, 256, 256);
       for (let i = 0; i < 4500; i++) {
         const x = Math.random() * 256;
         const y = Math.random() * 256;
-        const v = 22 + Math.floor(Math.random() * 28);
-        g.fillStyle = `rgb(${v},${v + 4},${v + 12})`;
+        const v = 24 + Math.floor(Math.random() * 28);
+        g.fillStyle = `rgb(${v + 4},${v + 2},${v + 10})`;
         g.fillRect(x, y, 2, 2);
       }
       const tex = new THREE.CanvasTexture(c);
@@ -316,13 +368,13 @@
     // THREE.JS SAHNE
     const root = document.getElementById("sceneContainer");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x040711);
-    scene.fog = new THREE.FogExp2(0x040711, 0.0125);
+    scene.background = new THREE.Color(0x1b102b);
+    scene.fog = new THREE.FogExp2(0x1d122b, 0.011);
 
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 190);
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 220);
     camera.position.set(0, 3.85, 8.8);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     root.appendChild(renderer.domElement);
@@ -333,44 +385,54 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    scene.add(new THREE.AmbientLight(0x94a3b8, 0.75));
-    const dirLight = new THREE.DirectionalLight(0xe2e8f0, 1.15);
-    dirLight.position.set(7, 16, 10);
-    scene.add(dirLight);
+    // Gün batımı kubbesi
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(175, 24, 16),
+      new THREE.MeshBasicMaterial({ map: createSunsetSkyTexture(), side: THREE.BackSide, fog: false })
+    );
+    scene.add(skyDome);
 
-    const headLight = new THREE.SpotLight(0xfef08a, 1.8, 34, Math.PI / 5, 0.55, 1.1);
+    // Sıcak gün batımı + mor gölge aydınlatması
+    scene.add(new THREE.AmbientLight(0xb49fcc, 0.85));
+    const sunsetLight = new THREE.DirectionalLight(0xfdba74, 1.35);
+    sunsetLight.position.set(-14, 10, -45);
+    scene.add(sunsetLight);
+
+    const headLight = new THREE.SpotLight(0xfef9c3, 1.9, 36, Math.PI / 5, 0.55, 1.1);
     headLight.position.set(0, 1.15, 2.2);
     headLight.target.position.set(0, 0, -18);
     scene.add(headLight, headLight.target);
 
-    // Gece Şehir Silüeti
-    const skyline = new THREE.Group();
-    const bldgMat = new THREE.MeshBasicMaterial({ color: 0x090f1d });
-    const winMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-    for (let i = -16; i <= 16; i++) {
-      const h = 9 + ((Math.abs(i * 11) % 16));
-      const b = new THREE.Mesh(new THREE.BoxGeometry(3.4, h, 3.2), bldgMat);
-      b.position.set(i * 4.0, h / 2 - 1, -145 - (Math.abs(i) % 4) * 5);
-      skyline.add(b);
-      if (i % 2 === 0) {
-        const win = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.12), winMat);
-        win.position.set(b.position.x, h * 0.62, b.position.z + 1.65);
-        skyline.add(win);
-      }
-    }
-    scene.add(skyline);
-
-    // Parçalı Yol + Bariyer + Lambalar + Üst Geçit
+    // Parçalı Yol + Üst Geçit + Palmiye Silüetleri
     const asphaltTex = createAsphaltTexture();
     const SEGMENTS = 38;
     const SEG_LEN = 4.2;
     const roadSegments = [];
-    const roadMat = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.65, metalness: 0.15 });
-    const railMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35, metalness: 0.7 });
-    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    const roadMat = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.62, metalness: 0.18 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.65 });
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
     const poleMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
     const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
     const archMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.5 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.9 });
+    const frondMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.7 });
+
+    function makePalmTree(side) {
+      const palm = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 5.2, 7), trunkMat);
+      trunk.position.y = 2.6;
+      trunk.rotation.z = side * -0.06;
+      palm.add(trunk);
+
+      for (let k = 0; k < 5; k++) {
+        const frond = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.06, 0.35), frondMat);
+        frond.position.set(0, 5.2, 0);
+        frond.rotation.y = (k * Math.PI * 2) / 5;
+        frond.rotation.z = 0.38;
+        palm.add(frond);
+      }
+      return palm;
+    }
 
     for (let i = 0; i < SEGMENTS; i++) {
       const seg = new THREE.Group();
@@ -404,10 +466,24 @@
         }
       }
 
+      // Palmiye ağaçları (NFSU2 sahil/otopark havası)
+      if (i % 6 === 2) {
+        const pL = makePalmTree(-1);
+        pL.position.set(-7.6, 0, 0);
+        const pR = makePalmTree(1);
+        pR.position.set(7.6, 0, 0);
+        seg.add(pL, pR);
+      }
+
+      // Üst geçit / otopark köprü geçişi
       if (i % 14 === 0 && i > 0) {
-        const span = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.55, 1.3), archMat);
-        span.position.set(0, 5.2, 0);
-        seg.add(span);
+        const span = new THREE.Mesh(new THREE.BoxGeometry(14.2, 0.65, 2.2), archMat);
+        span.position.set(0, 5.1, 0);
+        const pilL = new THREE.Mesh(new THREE.BoxGeometry(0.6, 5.2, 0.8), archMat);
+        pilL.position.set(-6.5, 2.6, 0);
+        const pilR = pilL.clone();
+        pilR.position.x = 6.5;
+        seg.add(span, pilL, pilR);
       }
 
       seg.position.z = 12 - i * SEG_LEN;
@@ -415,10 +491,9 @@
       roadSegments.push(seg);
     }
 
-    // Çok Katmanlı ve Eğimli Araç Modeli (Kutu yığını yerine gerçek otomobil formu)
     function createBMWCar({ bodyColor, stripeColor, trimColor = 0x0f172a, neonColor = null, isPolice = false, isPlayer = false }) {
       const car = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.22, metalness: 0.7 });
+      const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.22, metalness: 0.72 });
       const darkTrimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.45, metalness: 0.35 });
       const glassMat = new THREE.MeshStandardMaterial({
         color: isPolice ? 0xe2e8f0 : 0x08101d,
@@ -426,30 +501,25 @@
         metalness: 0.85
       });
 
-      // 1. Alçak ön burun & tampon (eğimli ön profil)
       const frontNose = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.28, 1.15), bodyMat);
       frontNose.position.set(0, 0.31, -1.32);
       frontNose.rotation.x = 0.06;
       car.add(frontNose);
 
-      // Ön splitter / alt dudak
       const frontLip = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.55), darkTrimMat);
       frontLip.position.set(0, 0.17, -1.68);
       car.add(frontLip);
 
-      // 2. Orta gövde & arka omuz hattı
       const midBody = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.38, 2.35), bodyMat);
       midBody.position.set(0, 0.42, 0.42);
       car.add(midBody);
 
-      // Yan marşpiyel (side skirt)
       const skirtL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 2.15), darkTrimMat);
       skirtL.position.set(-0.91, 0.21, 0.08);
       const skirtR = skirtL.clone();
       skirtR.position.x = 0.91;
       car.add(skirtL, skirtR);
 
-      // Yan aynalar
       const mirrorGeo = new THREE.BoxGeometry(0.24, 0.1, 0.14);
       const mirL = new THREE.Mesh(mirrorGeo, bodyMat);
       mirL.position.set(-1.0, 0.68, -0.52);
@@ -457,7 +527,6 @@
       mirR.position.x = 1.0;
       car.add(mirL, mirR);
 
-      // 3. Tavan & eğimli ön/arka camlar (gerçek fastback/coupe tavan çizgisi)
       const roof = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.24, 1.12), bodyMat);
       roof.position.set(0, 0.86, 0.05);
       car.add(roof);
@@ -472,7 +541,6 @@
       rearGlass.rotation.x = -0.44;
       car.add(rearGlass);
 
-      // 4. Böbrek ızgara & ön farlar
       const kidneyL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.08), new THREE.MeshBasicMaterial({ color: 0x05080f }));
       kidneyL.position.set(-0.14, 0.36, -1.89);
       const kidneyR = kidneyL.clone();
@@ -488,7 +556,6 @@
       hR.rotation.y = -0.12;
       car.add(hL, hR);
 
-      // 5. Yarış şeritleri
       if (stripeColor !== null) {
         const st1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 2.8), new THREE.MeshBasicMaterial({ color: stripeColor }));
         st1.position.set(-0.24, 0.62, -0.15);
@@ -498,7 +565,6 @@
         car.add(st1, st2);
       }
 
-      // 6. Arka GT Spoyler & çift ayak + çift egzoz
       if (isPlayer || !isPolice) {
         const wing = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.055, 0.28), darkTrimMat);
         wing.position.set(0, 0.88, 1.56);
@@ -518,7 +584,6 @@
       exR.position.x = 0.46;
       car.add(exL, exR);
 
-      // 7. 4 Tekerlek + jant
       const wheels = [];
       const wGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.28, 16);
       wGeo.rotateZ(Math.PI / 2);
@@ -540,7 +605,6 @@
       }
       car.userData.wheels = wheels;
 
-      // 8. Arka stoplar (normal ve fren parlaklığı için referans saklanır)
       const tailMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
       const tL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.07), tailMat);
       tL.position.set(-0.58, 0.48, 1.61);
@@ -552,7 +616,7 @@
       if (neonColor) {
         const neon = new THREE.Mesh(
           new THREE.PlaneGeometry(1.9, 3.5),
-          new THREE.MeshBasicMaterial({ color: neonColor, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+          new THREE.MeshBasicMaterial({ color: neonColor, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
         );
         neon.rotation.x = -Math.PI / 2;
         neon.position.y = 0.03;
@@ -604,6 +668,16 @@
       smokeParts.push({ mesh: m, life: 1.0 });
     }
 
+    function takeScreenshot() {
+      renderer.render(scene, camera);
+      const dataUrl = renderer.domElement.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `bmw-nfsu2-${Date.now()}.png`;
+      a.click();
+      triggerCallout("📸 EKRAN GÖRÜNTÜSÜ KAYDEDİLDİ");
+    }
+
     const LANES = [-4.05, -1.35, 1.35, 4.05];
     let trafficList = [];
     let running = false;
@@ -615,14 +689,14 @@
     let score = 0;
     let rivalScore = 0;
     let distance = 0;
-    let speed = 0; // Başlangıçta gaz basılmadan 0'dan başlar
+    let speed = 0;
     let nos = 100;
     let spawnTimer = 22;
     let copTimer = 240;
     let roadCurvePhase = 0;
     let calloutTimer = null;
 
-    let bestScore = Number(localStorage.getItem("bmw_midnight_3d_best") || 0);
+    let bestScore = Number(localStorage.getItem("bmw_nfsu2_best") || 0);
     document.getElementById("bestVal").textContent = bestScore;
 
     function triggerCallout(text) {
@@ -645,6 +719,22 @@
     function getCurveOffsetAtZ(z, phase) {
       const distAhead = Math.max(0, 8 - z);
       return Math.sin(phase + distAhead * 0.022) * (distAhead * 0.045);
+    }
+
+    function updateRadar(curLaneX) {
+      const pDot = document.getElementById("radarPlayerDot");
+      const px = 50 + (curLaneX / 5.2) * 38;
+      pDot.style.left = `${px}%`;
+      pDot.style.top = "78%";
+
+      const blipsEl = document.getElementById("radarBlips");
+      blipsEl.innerHTML = trafficList.map(t => {
+        const bx = 50 + (t.laneX / 5.2) * 38;
+        const normZ = Math.max(0, Math.min(1, (t.z + 115) / 130));
+        const by = 85 - normZ * 72;
+        const col = t.isPolice ? "bg-rose-500" : "bg-amber-300";
+        return `<span class="w-1.5 h-1.5 rounded-full ${col} absolute -translate-x-1/2 -translate-y-1/2" style="left:${bx}%;top:${by}%"></span>`;
+      }).join("");
     }
 
     // ==================== ONLINE 1V1 FIREBASE ====================
@@ -761,7 +851,7 @@
       score = 0;
       rivalScore = 0;
       distance = 0;
-      speed = 0; // Gaz verilmeden ilerlemez
+      speed = 0;
       nos = 100;
       spawnTimer = 24;
       copTimer = 240;
@@ -778,7 +868,7 @@
       document.getElementById("nosVignette").style.opacity = "0";
       if (score > bestScore) {
         bestScore = score;
-        localStorage.setItem("bmw_midnight_3d_best", String(bestScore));
+        localStorage.setItem("bmw_nfsu2_best", String(bestScore));
         document.getElementById("bestVal").textContent = bestScore;
       }
       document.getElementById("ovBadge").textContent = "WRECKED / YARIŞ SONU";
@@ -828,8 +918,6 @@
       const heat = getHeat();
       const effectiveMaxSpeed = cfg.maxSpeed + (heat - 1) * 0.04 + (boosting ? 0.34 : 0);
 
-      // GERÇEK GAZ & GÜÇLÜ FREN KONTROLÜ:
-      // Gaz (W / Yukarı) basılı değilse otomatik gaz yoktur; yalnızca sürtünme ve fren etki eder.
       if (keys.up) {
         speed += cfg.accel;
       } else if (!boosting) {
@@ -841,7 +929,6 @@
       }
 
       if (keys.down) {
-        // Güçlü fren: hızı çok daha hızlı düşürür
         speed -= cfg.brakePower;
         if (speed > 0.15 && Math.random() < 0.35) {
           spawnSmoke(playerMesh.position.x, playerMesh.position.z);
@@ -850,7 +937,6 @@
 
       speed = Math.max(0, Math.min(effectiveMaxSpeed, speed));
 
-      // Stop lambalarının frende parlak yanması
       if (playerMesh.userData.tailMat) {
         playerMesh.userData.tailMat.color.setHex(keys.down ? 0xff4d4d : 0x991b1b);
       }
@@ -909,6 +995,7 @@
       camera.position.x += (playerMesh.position.x * 0.72 - camera.position.x) * 0.14;
       camera.position.y = 3.85 + (boosting ? (Math.random() - 0.5) * 0.06 : 0);
       camera.lookAt(playerMesh.position.x * 0.5 + getCurveOffsetAtZ(-24, roadCurvePhase) * 0.5, 1.05, -24);
+      skyDome.position.copy(camera.position);
 
       document.getElementById("nosVignette").style.opacity = boosting ? "1" : "0";
 
@@ -977,6 +1064,8 @@
       if (gameMode === "online" && telemetryCounter % 6 === 0) {
         pushMyTelemetry();
       }
+
+      updateRadar(curLaneX);
 
       document.getElementById("scoreVal").textContent = score;
       document.getElementById("speedVal").textContent = `${Math.round(speed * 255)} KM/H`;
