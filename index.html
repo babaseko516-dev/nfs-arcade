@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Midnight 3D '05 — M3 GTR, Supra & GT-R</title>
+  <title>Midnight 3D '05 Online — M3 GTR, Supra & GT-R</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -33,7 +33,7 @@
   <!-- 3D SAHNE -->
   <div id="sceneContainer" class="fixed inset-0"></div>
 
-  <!-- SPEED LINES OVERLAY (NOS) -->
+  <!-- NOS VİNYET -->
   <div id="nosVignette" class="pointer-events-none fixed inset-0 opacity-0 transition-opacity duration-150"
     style="background: radial-gradient(circle at center, transparent 52%, rgba(56, 189, 248, 0.22) 100%);"></div>
 
@@ -46,6 +46,9 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="hud-font text-sm md:text-base font-bold italic uppercase tracking-wider text-amber-300">Midnight 3D '05</span>
+          <span id="modeTag" class="hud-font px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">
+            SOLO
+          </span>
           <span id="heatPill" class="hud-font px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-[10px] font-bold text-rose-300">
             HEAT 1
           </span>
@@ -57,6 +60,10 @@
     <div class="bg-slate-950/80 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2 flex items-center gap-3 hud-font text-xs shadow-xl">
       <div><span class="text-slate-400">SKOR</span> <strong id="scoreVal" class="text-amber-300 ml-0.5">0</strong></div>
       <div class="h-4 w-px bg-slate-800"></div>
+      <div id="rivalHudBox" class="hidden">
+        <span class="text-slate-400">RAKİP</span> <strong id="rivalScoreVal" class="text-fuchsia-300 ml-0.5">0</strong>
+        <div class="h-4 w-px bg-slate-800 inline-block mx-2"></div>
+      </div>
       <div><strong id="speedVal" class="text-emerald-400">0 KM/H</strong></div>
       <div class="h-4 w-px bg-slate-800"></div>
       <div class="w-20 md:w-24">
@@ -74,61 +81,73 @@
     </div>
   </header>
 
-  <!-- NEAR MISS / COP EVADE POPUP -->
+  <!-- POPUP UYARI -->
   <div id="calloutBox" class="hidden pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-20 hud-font text-sm md:text-base font-bold italic tracking-wider px-4 py-1.5 rounded-full bg-slate-950/90 border border-amber-400/60 text-amber-300 shadow-2xl">
   </div>
 
-  <!-- ALT MİNİ TELEMETRİ -->
+  <!-- ALT TELEMETRİ -->
   <div class="fixed bottom-3 right-4 z-10 hidden md:flex items-center gap-3 bg-slate-950/75 backdrop-blur-md border border-white/10 rounded-xl px-3.5 py-1.5 hud-font text-xs text-slate-400">
     <span>MESAFE: <strong id="distVal" class="text-slate-200">0m</strong></span>
     <span>•</span>
     <span>REKOR: <strong id="bestVal" class="text-amber-300">0</strong></span>
   </div>
 
-  <!-- BAŞLANGIÇ / YARIŞ SONU MENÜSÜ -->
+  <!-- ANA MENÜ / ONLINE ODA / YARIŞ SONU -->
   <div id="menuModal" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[3px]">
     <div class="bg-slate-950/95 border border-amber-400/35 rounded-3xl p-6 max-w-md w-full text-center shadow-2xl">
       <div id="ovBadge" class="hud-font inline-block px-3 py-0.5 rounded-full bg-amber-400/15 text-amber-300 text-[11px] font-bold tracking-wider mb-2">
-        2003–2010 STREET RACING VIBES
+        2003–2010 STREET RACING • AZ TRAFİK & ONLINE 1V1
       </div>
       <h2 id="ovTitle" class="hud-font text-2xl md:text-3xl font-bold italic uppercase text-white mb-1">Aracını Seç</h2>
-      <p id="ovDesc" class="text-xs text-slate-400 mb-5">Virajlı gece otoyolunda trafikten ve polislerden sıyrıl, NOS ile fark aç.</p>
+      <p id="ovDesc" class="text-xs text-slate-400 mb-4">Trafik seyreltildi; ister tek başına yarış ister oda koduyla arkadaşınla kapış.</p>
 
-      <div class="grid grid-cols-3 gap-2.5 mb-5 text-left">
+      <!-- ARAÇ SEÇİMİ -->
+      <div class="grid grid-cols-3 gap-2 mb-4 text-left">
         <button type="button" id="card_m3" onclick="selectCar('m3')"
-          class="car-card p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/10 transition">
-          <div class="hud-font text-xs md:text-sm font-bold text-amber-300">M3 GTR</div>
-          <div class="text-[10px] text-slate-300 mt-0.5">Gümüş / Mavi</div>
-          <div class="mt-2 space-y-1 text-[9px] text-slate-400 hud-font">
-            <div>HIZ: ★★★★☆</div>
-            <div>VİRAJ: ★★★★★</div>
-          </div>
+          class="car-card p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-400/10 transition">
+          <div class="hud-font text-xs font-bold text-amber-300">M3 GTR</div>
+          <div class="text-[10px] text-slate-300">Gümüş / Mavi</div>
         </button>
 
         <button type="button" id="card_supra" onclick="selectCar('supra')"
-          class="car-card p-3 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
-          <div class="hud-font text-xs md:text-sm font-bold text-orange-400">SUPRA</div>
-          <div class="text-[10px] text-slate-300 mt-0.5">Turuncu / Karbon</div>
-          <div class="mt-2 space-y-1 text-[9px] text-slate-400 hud-font">
-            <div>HIZ: ★★★★☆</div>
-            <div>NOS: ★★★★★</div>
-          </div>
+          class="car-card p-2.5 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
+          <div class="hud-font text-xs font-bold text-orange-400">SUPRA</div>
+          <div class="text-[10px] text-slate-300">Turuncu / NOS</div>
         </button>
 
         <button type="button" id="card_gtr" onclick="selectCar('gtr')"
-          class="car-card p-3 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
-          <div class="hud-font text-xs md:text-sm font-bold text-sky-400">GT-R</div>
-          <div class="text-[10px] text-slate-300 mt-0.5">Bayside Blue</div>
-          <div class="mt-2 space-y-1 text-[9px] text-slate-400 hud-font">
-            <div>HIZ: ★★★★★</div>
-            <div>VİRAJ: ★★★★☆</div>
-          </div>
+          class="car-card p-2.5 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
+          <div class="hud-font text-xs font-bold text-sky-400">GT-R</div>
+          <div class="text-[10px] text-slate-300">Mavi / Hız</div>
         </button>
       </div>
 
-      <button onclick="startRace()" class="hud-font w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold italic uppercase tracking-wider py-3.5 rounded-2xl text-base transition shadow-lg shadow-amber-400/20">
-        Asfalta Çık ➔
+      <!-- SOLO BAŞLAT -->
+      <button onclick="startRace('solo')" class="hud-font w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold italic uppercase tracking-wider py-3 rounded-2xl text-sm transition shadow-lg shadow-amber-400/20 mb-3">
+        Tek Başına Yarış ➔
       </button>
+
+      <!-- ONLINE 1V1 KUTUSU -->
+      <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5 text-left space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-emerald-400">🌐 Online 1v1 Oda</span>
+          <span id="roomStatusText" class="text-[11px] font-bold text-slate-400">Kod yok</span>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="createOnlineRoom()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2 rounded-xl text-xs transition">
+            Oda Kur
+          </button>
+          <input id="roomCodeInput" type="text" maxlength="4" inputmode="numeric" placeholder="4 Hane"
+            class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-center text-xs font-extrabold tracking-widest text-white focus:outline-none focus:border-sky-400" />
+          <button type="button" onclick="joinOnlineRoom()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-xs transition">
+            Katıl
+          </button>
+        </div>
+        <button id="startOnlineRaceBtn" type="button" onclick="startRace('online')" disabled
+          class="w-full bg-fuchsia-500 disabled:bg-slate-800 disabled:text-slate-500 hover:bg-fuchsia-400 text-white font-extrabold py-2.5 rounded-xl text-xs transition">
+          Rakip Bağlanınca Online Yarışı Başlat
+        </button>
+      </div>
     </div>
   </div>
 
@@ -143,37 +162,12 @@
   </div>
 
   <script>
+    const DB_URL = "https://ortak-oyuncu-f46db-default-rtdb.europe-west1.firebasedatabase.app";
+
     const CAR_CONFIG = {
-      m3: {
-        name: "BMW M3 GTR",
-        bodyColor: 0xe2e8f0,
-        stripeColor: 0x1d4ed8,
-        neonColor: 0x38bdf8,
-        topSpeed: 1.02,
-        steerSpeed: 0.155,
-        nosRegen: 0.25,
-        nosBurn: 0.9
-      },
-      supra: {
-        name: "Toyota Supra",
-        bodyColor: 0xf97316,
-        stripeColor: 0x0f172a,
-        neonColor: 0xfb923c,
-        topSpeed: 1.05,
-        steerSpeed: 0.142,
-        nosRegen: 0.38,
-        nosBurn: 0.8
-      },
-      gtr: {
-        name: "Nissan GT-R",
-        bodyColor: 0x0284c7,
-        stripeColor: 0x090d16,
-        neonColor: 0x38bdf8,
-        topSpeed: 1.13,
-        steerSpeed: 0.136,
-        nosRegen: 0.22,
-        nosBurn: 0.98
-      }
+      m3:    { name: "BMW M3 GTR",   bodyColor: 0xe2e8f0, stripeColor: 0x1d4ed8, neonColor: 0x38bdf8, topSpeed: 1.02, steerSpeed: 0.155, nosRegen: 0.25, nosBurn: 0.9 },
+      supra: { name: "Toyota Supra", bodyColor: 0xf97316, stripeColor: 0x0f172a, neonColor: 0xfb923c, topSpeed: 1.05, steerSpeed: 0.142, nosRegen: 0.38, nosBurn: 0.8 },
+      gtr:   { name: "Nissan GT-R",  bodyColor: 0x0284c7, stripeColor: 0x090d16, neonColor: 0x38bdf8, topSpeed: 1.13, steerSpeed: 0.136, nosRegen: 0.22, nosBurn: 0.98 }
     };
 
     let chosenCar = "m3";
@@ -208,7 +202,7 @@
       if (k === "shift" || k === " ") keys.nos = false;
     });
 
-    // Motor Sesi (WebAudio)
+    // Motor Sesi
     let actx = null, osc1 = null, osc2 = null, masterGain = null, soundOn = true;
     function setupSound() {
       if (actx) return;
@@ -248,7 +242,7 @@
       masterGain.gain.setTargetAtTime(0.022 + normSpeed * 0.025 + (boosting ? 0.018 : 0), actx.currentTime, 0.06);
     }
 
-    // THREE.JS SAHNE KURULUMU
+    // THREE.JS SAHNE
     const root = document.getElementById("sceneContainer");
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x040711);
@@ -268,32 +262,29 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Işıklandırma
     scene.add(new THREE.AmbientLight(0x94a3b8, 0.8));
     const moonLight = new THREE.DirectionalLight(0xe0f2fe, 1.1);
     moonLight.position.set(8, 18, 10);
     scene.add(moonLight);
 
-    // Ufukta Gece Şehri Silüeti
-    const skylineGroup = new THREE.Group();
+    // Gece şehri silüeti
+    const skyline = new THREE.Group();
     const bldgMat = new THREE.MeshBasicMaterial({ color: 0x0b1222 });
     const winMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
     for (let i = -14; i <= 14; i++) {
       const h = 8 + ((Math.abs(i * 7) % 14));
-      const w = 3.2;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 3), bldgMat);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(3.2, h, 3), bldgMat);
       b.position.set(i * 3.8, h / 2 - 1, -135 - (Math.abs(i) % 3) * 6);
-      skylineGroup.add(b);
-
+      skyline.add(b);
       if (i % 2 === 0) {
         const win = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.1), winMat);
         win.position.set(b.position.x, h * 0.65, b.position.z + 1.55);
-        skylineGroup.add(win);
+        skyline.add(win);
       }
     }
-    scene.add(skylineGroup);
+    scene.add(skyline);
 
-    // Yol Segmentleri (Viraj hissi için parçalı yol)
+    // Parçalı yol segmentleri
     const SEGMENTS = 36;
     const SEG_LEN = 4.2;
     const roadSegments = [];
@@ -301,11 +292,10 @@
     const railMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 });
     const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
     const poleMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
-    const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
 
     for (let i = 0; i < SEGMENTS; i++) {
       const seg = new THREE.Group();
-
       const asphalt = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.2, SEG_LEN + 0.1), roadMat);
       asphalt.position.y = -0.1;
       seg.add(asphalt);
@@ -323,20 +313,17 @@
           seg.add(st);
         }
       }
-
-      // Sokak lambaları (her 4 segmentte bir)
       if (i % 4 === 0) {
         for (const side of [-1, 1]) {
           const pole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.4, 0.14), poleMat);
           pole.position.set(side * 6.3, 2.2, 0);
           const arm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.12), poleMat);
           arm.position.set(side * 5.7, 4.35, 0);
-          const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 0.24), lampBulbMat);
+          const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 0.24), bulbMat);
           bulb.position.set(side * 5.2, 4.28, 0);
           seg.add(pole, arm, bulb);
         }
       }
-
       seg.position.z = 12 - i * SEG_LEN;
       scene.add(seg);
       roadSegments.push(seg);
@@ -344,8 +331,6 @@
 
     function createDetailedCar({ bodyColor, stripeColor, neonColor = null, isPolice = false, isPlayer = false }) {
       const car = new THREE.Group();
-
-      // Alt gövde
       const lower = new THREE.Mesh(
         new THREE.BoxGeometry(1.66, 0.46, 3.45),
         new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.3, metalness: 0.55 })
@@ -353,7 +338,6 @@
       lower.position.y = 0.44;
       car.add(lower);
 
-      // Kabin / Tavan
       const cabin = new THREE.Mesh(
         new THREE.BoxGeometry(1.32, 0.42, 1.65),
         new THREE.MeshStandardMaterial({ color: isPolice ? 0xffffff : 0x0f172a, roughness: 0.2, metalness: 0.7 })
@@ -361,33 +345,20 @@
       cabin.position.set(0, 0.86, -0.12);
       car.add(cabin);
 
-      // Yarış şeridi
       if (stripeColor !== null) {
-        const st1 = new THREE.Mesh(
-          new THREE.BoxGeometry(0.22, 0.025, 3.46),
-          new THREE.MeshBasicMaterial({ color: stripeColor })
-        );
+        const st1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.025, 3.46), new THREE.MeshBasicMaterial({ color: stripeColor }));
         st1.position.set(-0.22, 0.68, 0);
         const st2 = st1.clone();
         st2.position.x = 0.22;
         car.add(st1, st2);
       }
 
-      // Arka GT Spoyler (Oyuncu ve yarış araçları)
       if (isPlayer || !isPolice) {
-        const wing = new THREE.Mesh(
-          new THREE.BoxGeometry(1.64, 0.07, 0.28),
-          new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.4 })
-        );
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.07, 0.28), new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.4 }));
         wing.position.set(0, 0.94, 1.52);
-        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.16), new THREE.MeshBasicMaterial({ color: 0x1e293b }));
-        legL.position.set(-0.55, 0.78, 1.52);
-        const legR = legL.clone();
-        legR.position.x = 0.55;
-        car.add(wing, legL, legR);
+        car.add(wing);
       }
 
-      // 4 Tekerlek
       const wheels = [];
       const wGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.26, 14);
       wGeo.rotateZ(Math.PI / 2);
@@ -402,15 +373,13 @@
       }
       car.userData.wheels = wheels;
 
-      // Arka stoplar
-      const tailMat = new THREE.MeshBasicMaterial({ color: isPlayer ? 0xef4444 : 0xf43f5e });
+      const tailMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
       const tL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.06), tailMat);
       tL.position.set(-0.52, 0.52, 1.74);
       const tR = tL.clone();
       tR.position.x = 0.52;
       car.add(tL, tR);
 
-      // Alt neon ışığı (Underground havası)
       if (neonColor) {
         const neon = new THREE.Mesh(
           new THREE.PlaneGeometry(1.85, 3.5),
@@ -421,7 +390,6 @@
         car.add(neon);
       }
 
-      // NOS Egzoz Alevleri (Sadece oyuncu)
       if (isPlayer) {
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
         const fL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), flameMat);
@@ -434,7 +402,6 @@
         car.userData.flames = [fL, fR];
       }
 
-      // Polis Tepe Çakarı
       if (isPolice) {
         const barRed = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.22), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
         barRed.position.set(-0.26, 1.13, -0.1);
@@ -451,15 +418,25 @@
     playerMesh.position.set(0, 0, 3.6);
     scene.add(playerMesh);
 
+    let rivalMesh = createDetailedCar({ bodyColor: 0xd946ef, stripeColor: 0xfef08a, neonColor: 0xd946ef, isPlayer: false });
+    rivalMesh.visible = false;
+    scene.add(rivalMesh);
+
     const LANES = [-4.0, -1.35, 1.35, 4.0];
     let trafficList = [];
     let running = false;
+    let gameMode = "solo"; // 'solo' | 'online'
+    let roomCode = null;
+    let myRole = null; // 'host' | 'guest'
+    let syncTimer = null;
+
     let score = 0;
+    let rivalScore = 0;
     let distance = 0;
-    let speed = 0.48;
+    let speed = 0.5;
     let nos = 100;
     let spawnTimer = 0;
-    let copTimer = 160;
+    let copTimer = 220;
     let roadCurvePhase = 0;
     let calloutTimer = null;
 
@@ -477,9 +454,9 @@
     }
 
     function getHeat() {
-      if (score >= 5000) return 4;
-      if (score >= 2400) return 3;
-      if (score >= 900) return 2;
+      if (score >= 5500) return 4;
+      if (score >= 2800) return 3;
+      if (score >= 1200) return 2;
       return 1;
     }
 
@@ -488,7 +465,102 @@
       return Math.sin(phase + distAhead * 0.022) * (distAhead * 0.045);
     }
 
-    function startRace() {
+    // ==================== ONLINE 1V1 FIREBASE ====================
+    async function fbGet(p) {
+      const r = await fetch(`${DB_URL}/${p}.json`);
+      return await r.json();
+    }
+    async function fbPut(p, d) {
+      await fetch(`${DB_URL}/${p}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+    }
+    async function fbPatch(p, d) {
+      await fetch(`${DB_URL}/${p}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+    }
+
+    async function createOnlineRoom() {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      await fbPut(`nfs_3d_rooms/${code}`, {
+        code,
+        hostCar: chosenCar,
+        guestCar: null,
+        started: false,
+        host: { laneX: 0, score: 0, dist: 0, car: chosenCar },
+        guest: null
+      });
+      roomCode = code;
+      myRole = "host";
+      document.getElementById("roomCodeInput").value = code;
+      document.getElementById("roomStatusText").textContent = `Oda: ${code} • Rakip bekleniyor...`;
+      startRoomPoll();
+    }
+
+    async function joinOnlineRoom() {
+      const code = document.getElementById("roomCodeInput").value.trim();
+      if (code.length !== 4) {
+        document.getElementById("roomStatusText").textContent = "4 haneli kod gir.";
+        return;
+      }
+      const room = await fbGet(`nfs_3d_rooms/${code}`);
+      if (!room) {
+        document.getElementById("roomStatusText").textContent = "Oda bulunamadı.";
+        return;
+      }
+      await fbPatch(`nfs_3d_rooms/${code}`, {
+        guestCar: chosenCar,
+        guest: { laneX: 0, score: 0, dist: 0, car: chosenCar }
+      });
+      roomCode = code;
+      myRole = "guest";
+      document.getElementById("roomStatusText").textContent = `Oda: ${code} • Bağlandı!`;
+      startRoomPoll();
+    }
+
+    function startRoomPoll() {
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(async () => {
+        if (!roomCode) return;
+        try {
+          const room = await fbGet(`nfs_3d_rooms/${roomCode}`);
+          if (!room) return;
+          const btn = document.getElementById("startOnlineRaceBtn");
+          if (room.guest) {
+            document.getElementById("roomStatusText").textContent = `Oda: ${roomCode} • Rakip hazır!`;
+            btn.disabled = false;
+            btn.textContent = "Online 1v1 Yarışı Başlat ➔";
+          } else {
+            btn.disabled = true;
+            btn.textContent = "Rakibin Katılması Bekleniyor...";
+          }
+
+          const oppData = myRole === "host" ? room.guest : room.host;
+          if (oppData && running && gameMode === "online") {
+            rivalScore = oppData.score || 0;
+            document.getElementById("rivalScoreVal").textContent = rivalScore;
+            rivalMesh.visible = true;
+            const relDist = (oppData.dist || 0) - distance;
+            const clampedZ = Math.max(-65, Math.min(8, 3.6 - relDist * 0.25));
+            rivalMesh.position.z = clampedZ;
+            rivalMesh.position.x = (oppData.laneX || 0) + getCurveOffsetAtZ(clampedZ, roadCurvePhase);
+          }
+        } catch (_) {}
+      }, 220);
+    }
+
+    async function pushMyTelemetry() {
+      if (gameMode !== "online" || !roomCode || !myRole) return;
+      try {
+        await fbPatch(`nfs_3d_rooms/${roomCode}/${myRole}`, {
+          laneX: playerMesh.userData.laneX || 0,
+          score,
+          dist: Math.round(distance),
+          car: chosenCar
+        });
+      } catch (_) {}
+    }
+
+    // ==================== YARIŞ DÖNGÜSÜ ====================
+    function startRace(mode = "solo") {
+      gameMode = mode;
       setupSound();
       if (actx && actx.state === "suspended") actx.resume();
 
@@ -496,17 +568,23 @@
       const cfg = CAR_CONFIG[chosenCar] || CAR_CONFIG.m3;
       playerMesh = createDetailedCar({ ...cfg, isPlayer: true });
       playerMesh.position.set(0, 0, 3.6);
+      playerMesh.userData.laneX = 0;
       scene.add(playerMesh);
+
+      rivalMesh.visible = mode === "online";
+      document.getElementById("rivalHudBox").classList.toggle("hidden", mode !== "online");
+      document.getElementById("modeTag").textContent = mode === "online" ? `1V1 • ${roomCode || ""}` : "SOLO";
 
       trafficList.forEach(t => scene.remove(t.mesh));
       trafficList = [];
 
       score = 0;
+      rivalScore = 0;
       distance = 0;
       speed = 0.5;
       nos = 100;
-      spawnTimer = 0;
-      copTimer = 140;
+      spawnTimer = 18;
+      copTimer = 240;
       roadCurvePhase = 0;
 
       running = true;
@@ -525,19 +603,20 @@
       }
       document.getElementById("ovBadge").textContent = "WRECKED / YARIŞ SONU";
       document.getElementById("ovTitle").textContent = "Araç Hasar Aldı!";
-      document.getElementById("ovDesc").textContent = `Skor: ${score} • Mesafe: ${Math.round(distance)}m • Rekor: ${bestScore}`;
+      const extra = gameMode === "online" ? ` • Rakip: ${rivalScore}` : "";
+      document.getElementById("ovDesc").textContent = `Skor: ${score}${extra} • Mesafe: ${Math.round(distance)}m • Rekor: ${bestScore}`;
       document.getElementById("menuModal").classList.remove("hidden");
     }
 
+    // Trafik seyreltildi: daha geniş boşluk ve daha az sık üretim
     function spawnTrafficEntity(forcePolice = false) {
       const laneIdx = Math.floor(Math.random() * LANES.length);
       const laneX = LANES[laneIdx];
-      const tooClose = trafficList.some(t => Math.abs(t.laneX - laneX) < 0.5 && t.z < -82);
+      const tooClose = trafficList.some(t => Math.abs(t.laneX - laneX) < 1.2 && t.z < -68);
       if (tooClose) return;
 
-      const isPolice = forcePolice;
-      const palette = [0xef4444, 0x10b981, 0xa855f7, 0xeab308, 0x64748b];
-      const mesh = isPolice
+      const palette = [0xef4444, 0x10b981, 0xa855f7, 0xeab308];
+      const mesh = forcePolice
         ? createDetailedCar({ bodyColor: 0x0f172a, stripeColor: 0xffffff, isPolice: true })
         : createDetailedCar({ bodyColor: palette[Math.floor(Math.random() * palette.length)], stripeColor: null });
 
@@ -549,12 +628,14 @@
         mesh,
         laneX,
         z,
-        relSpeed: isPolice ? (0.32 + Math.random() * 0.14) : (0.22 + Math.random() * 0.18),
-        isPolice,
+        relSpeed: forcePolice ? (0.34 + Math.random() * 0.12) : (0.24 + Math.random() * 0.14),
+        isPolice: forcePolice,
         nearMissed: false,
         phase: Math.random() * 6
       });
     }
+
+    let telemetryCounter = 0;
 
     function loop() {
       if (!running) return;
@@ -567,19 +648,18 @@
 
       const heat = getHeat();
       const throttle = keys.up ? 1.18 : (keys.down ? 0.62 : 1.0);
-      const targetSpeed = cfg.topSpeed * 0.62 * throttle + (boosting ? 0.46 : 0) + (heat - 1) * 0.055;
+      const targetSpeed = cfg.topSpeed * 0.62 * throttle + (boosting ? 0.46 : 0) + (heat - 1) * 0.045;
       speed += (targetSpeed - speed) * 0.085;
 
-      if (keys.left) playerMesh.userData.laneX = (playerMesh.userData.laneX || 0) - cfg.steerSpeed;
-      if (keys.right) playerMesh.userData.laneX = (playerMesh.userData.laneX || 0) + cfg.steerSpeed;
-      const pLaneX = Math.max(-4.5, Math.min(4.5, playerMesh.userData.laneX || 0));
-      playerMesh.userData.laneX = pLaneX;
+      let curLaneX = playerMesh.userData.laneX || 0;
+      if (keys.left) curLaneX -= cfg.steerSpeed;
+      if (keys.right) curLaneX += cfg.steerSpeed;
+      curLaneX = Math.max(-4.5, Math.min(4.5, curLaneX));
+      playerMesh.userData.laneX = curLaneX;
 
       roadCurvePhase += speed * 0.018;
-      const roadOffsetAtPlayer = getCurveOffsetAtZ(playerMesh.position.z, roadCurvePhase);
-      playerMesh.position.x = pLaneX + roadOffsetAtPlayer;
+      playerMesh.position.x = curLaneX + getCurveOffsetAtZ(playerMesh.position.z, roadCurvePhase);
 
-      // Araç yatışı ve tekerlek dönüşü
       const targetYaw = (keys.left ? 0.13 : 0) + (keys.right ? -0.13 : 0);
       playerMesh.rotation.y += (targetYaw - playerMesh.rotation.y) * 0.2;
       if (playerMesh.userData.wheels) {
@@ -592,7 +672,6 @@
         });
       }
 
-      // Kamera FOV & takip
       const targetFov = boosting ? 74 : (62 + speed * 5);
       camera.fov += (targetFov - camera.fov) * 0.1;
       camera.updateProjectionMatrix();
@@ -602,7 +681,6 @@
 
       document.getElementById("nosVignette").style.opacity = boosting ? "1" : "0";
 
-      // Yol segmentlerini kaydır ve viraj ver
       for (const seg of roadSegments) {
         seg.position.z += speed * 1.55;
         if (seg.position.z > 16) {
@@ -611,19 +689,18 @@
         seg.position.x = getCurveOffsetAtZ(seg.position.z, roadCurvePhase);
       }
 
-      // Trafik ve polis üretimi
-      spawnTimer -= speed * 2.1;
-      if (spawnTimer <= 0) {
+      // Daha seyrek trafik (maksimum 4 araç aktif)
+      spawnTimer -= speed * 1.35;
+      if (spawnTimer <= 0 && trafficList.length < 4) {
         spawnTrafficEntity(false);
-        spawnTimer = Math.max(10, 21 - heat * 2);
+        spawnTimer = Math.max(22, 36 - heat * 2.2);
       }
       copTimer -= 1;
-      if (copTimer <= 0 && heat >= 2) {
+      if (copTimer <= 0 && heat >= 2 && trafficList.length < 4) {
         spawnTrafficEntity(true);
-        copTimer = Math.max(130, 270 - heat * 32);
+        copTimer = Math.max(220, 360 - heat * 30);
       }
 
-      // Trafik güncellemesi
       for (let i = trafficList.length - 1; i >= 0; i--) {
         const t = trafficList[i];
         t.z += speed * 1.45 - t.relSpeed;
@@ -640,14 +717,14 @@
           t.mesh.userData.siren[1].material.color.setHex(flip ? 0x1e293b : 0x3b82f6);
         }
 
-        const dx = Math.abs(t.laneX - pLaneX);
+        const dx = Math.abs(t.laneX - curLaneX);
         const dz = Math.abs(t.z - playerMesh.position.z);
-        if (dx < 1.38 && dz < 2.95) {
+        if (dx < 1.35 && dz < 2.9) {
           endRace();
           return;
         }
 
-        if (!t.nearMissed && dz < 3.4 && dx < 2.4 && t.z > playerMesh.position.z) {
+        if (!t.nearMissed && dz < 3.5 && dx < 2.5 && t.z > playerMesh.position.z) {
           t.nearMissed = true;
           const pts = t.isPolice ? 150 : 75;
           score += pts;
@@ -663,6 +740,11 @@
 
       score += boosting ? 3 : 1;
       distance += speed * 0.45;
+
+      telemetryCounter++;
+      if (gameMode === "online" && telemetryCounter % 6 === 0) {
+        pushMyTelemetry();
+      }
 
       document.getElementById("scoreVal").textContent = score;
       document.getElementById("speedVal").textContent = `${Math.round(speed * 255)} KM/H`;
