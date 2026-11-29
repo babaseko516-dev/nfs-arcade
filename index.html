@@ -3,553 +3,679 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Midnight Street 2005 — NFS 2003-2010 Arcade Yarış</title>
+  <title>Midnight 3D '05 — M3 GTR, Supra & GT-R</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16), transparent 45%),
-        radial-gradient(circle at 15% 20%, rgba(239, 68, 68, 0.1), transparent 40%),
-        linear-gradient(180deg, #050811 0%, #020307 100%);
+      background: #03050c;
       color: #f8fafc;
-      min-height: 100vh;
-      overflow-x: hidden;
+      margin: 0;
+      overflow: hidden;
+      height: 100vh;
     }
-    .hud-font {
-      font-family: 'Chakra Petch', sans-serif;
+    .hud-font { font-family: 'Chakra Petch', sans-serif; }
+    @keyframes calloutPop {
+      0% { transform: translate(-50%, 8px) scale(0.85); opacity: 0; }
+      20% { transform: translate(-50%, 0) scale(1.05); opacity: 1; }
+      85% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -6px) scale(0.95); opacity: 0; }
     }
-    canvas {
-      border-radius: 20px;
-      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(245, 158, 11, 0.25);
-      background: #090d16;
-      touch-action: none;
+    .callout-anim {
+      animation: calloutPop 1s ease-out forwards;
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between p-3 md:p-5">
+<body class="relative select-none">
 
-  <!-- ÜST NFS TARZI HUD -->
-  <header class="w-full max-w-3xl flex flex-wrap items-center justify-between gap-2 mb-3">
-    <div class="flex items-center gap-2.5">
-      <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-lg">
+  <!-- 3D SAHNE -->
+  <div id="sceneContainer" class="fixed inset-0"></div>
+
+  <!-- SPEED LINES OVERLAY (NOS) -->
+  <div id="nosVignette" class="pointer-events-none fixed inset-0 opacity-0 transition-opacity duration-150"
+    style="background: radial-gradient(circle at center, transparent 52%, rgba(56, 189, 248, 0.22) 100%);"></div>
+
+  <!-- ÜST HUD -->
+  <header class="relative z-10 max-w-5xl mx-auto p-3 md:p-4 flex flex-wrap items-center justify-between gap-2">
+    <div class="bg-slate-950/80 backdrop-blur-md border border-amber-400/25 rounded-2xl px-3.5 py-2 flex items-center gap-3 shadow-xl">
+      <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-base">
         🏎️
       </div>
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="hud-font text-lg md:text-xl font-bold italic tracking-wider uppercase text-amber-300">Midnight Street '05</h1>
-          <span id="heatBadge" class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-[10px] font-extrabold text-rose-300 hud-font">
+          <span class="hud-font text-sm md:text-base font-bold italic uppercase tracking-wider text-amber-300">Midnight 3D '05</span>
+          <span id="heatPill" class="hud-font px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-[10px] font-bold text-rose-300">
             HEAT 1
           </span>
         </div>
-        <p class="text-[11px] text-slate-400">A/D veya Sol/Sağ • W/S Gaz-Fren • Shift/Space Nitro</p>
+        <div class="text-[10px] text-slate-400">A/D veya ◀/▶ Şerit • W/S Gaz-Fren • Shift/Space NOS</div>
       </div>
     </div>
 
-    <div class="flex items-center gap-2 text-xs hud-font">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5">
-        <span class="text-slate-400">SKOR</span>
-        <span id="hudScore" class="font-bold text-amber-300 ml-1">0</span>
-      </div>
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5">
-        <span id="hudSpeed" class="font-bold text-emerald-400">0 KM/H</span>
-      </div>
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 w-24">
-        <div class="flex justify-between text-[10px] text-sky-300 mb-0.5">
+    <div class="bg-slate-950/80 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2 flex items-center gap-3 hud-font text-xs shadow-xl">
+      <div><span class="text-slate-400">SKOR</span> <strong id="scoreVal" class="text-amber-300 ml-0.5">0</strong></div>
+      <div class="h-4 w-px bg-slate-800"></div>
+      <div><strong id="speedVal" class="text-emerald-400">0 KM/H</strong></div>
+      <div class="h-4 w-px bg-slate-800"></div>
+      <div class="w-20 md:w-24">
+        <div class="flex justify-between text-[10px] text-sky-300">
           <span>NOS</span>
-          <span id="hudNosPct">100%</span>
+          <span id="nosVal">100%</span>
         </div>
-        <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-          <div id="hudNosBar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 w-full transition-all duration-75"></div>
+        <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5">
+          <div id="nosBar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-200 w-full"></div>
         </div>
       </div>
-      <button id="audioBtn" onclick="toggleAudio()" class="bg-slate-900/90 border border-slate-800 hover:border-slate-600 rounded-xl px-2.5 py-2 text-xs">
+      <button id="audioToggleBtn" onclick="toggleSound()" class="bg-slate-900 border border-slate-700 hover:border-slate-500 rounded-xl px-2.5 py-1.5 text-xs">
         🔊
       </button>
     </div>
   </header>
 
-  <!-- YARIŞ TUVALİ -->
-  <main class="relative flex flex-col items-center justify-center flex-1 w-full">
-    <canvas id="raceCanvas" width="460" height="640" class="max-w-full h-auto"></canvas>
+  <!-- NEAR MISS / COP EVADE POPUP -->
+  <div id="calloutBox" class="hidden pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-20 hud-font text-sm md:text-base font-bold italic tracking-wider px-4 py-1.5 rounded-full bg-slate-950/90 border border-amber-400/60 text-amber-300 shadow-2xl">
+  </div>
 
-    <!-- POPUP UYARI (NEAR MISS / DRIFT / HEAT) -->
-    <div id="popupCallout" class="hidden pointer-events-none absolute top-14 hud-font text-sm md:text-base font-bold italic tracking-wider px-4 py-1.5 rounded-full bg-slate-950/85 border border-amber-400/50 text-amber-300 shadow-lg">
-    </div>
+  <!-- ALT MİNİ TELEMETRİ -->
+  <div class="fixed bottom-3 right-4 z-10 hidden md:flex items-center gap-3 bg-slate-950/75 backdrop-blur-md border border-white/10 rounded-xl px-3.5 py-1.5 hud-font text-xs text-slate-400">
+    <span>MESAFE: <strong id="distVal" class="text-slate-200">0m</strong></span>
+    <span>•</span>
+    <span>REKOR: <strong id="bestVal" class="text-amber-300">0</strong></span>
+  </div>
 
-    <!-- BAŞLANGIÇ / YARIŞ SONU MENÜSÜ -->
-    <div id="menuOverlay" class="absolute inset-0 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px] rounded-2xl">
-      <div class="bg-slate-950/95 border border-amber-400/35 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
-        <div id="ovTag" class="hud-font inline-block px-3 py-0.5 rounded-full bg-amber-400/15 text-amber-300 text-[11px] font-bold tracking-wider mb-2">
-          UNDERGROUND / MOST WANTED VIBE
-        </div>
-        <h2 id="ovTitle" class="hud-font text-2xl font-bold italic uppercase text-white mb-1">Midnight Street '05</h2>
-        <p id="ovSub" class="text-xs text-slate-400 mb-4">Aracını seç, rakipleri ve polisleri geç, nitroyla otoyolu yar.</p>
+  <!-- BAŞLANGIÇ / YARIŞ SONU MENÜSÜ -->
+  <div id="menuModal" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[3px]">
+    <div class="bg-slate-950/95 border border-amber-400/35 rounded-3xl p-6 max-w-md w-full text-center shadow-2xl">
+      <div id="ovBadge" class="hud-font inline-block px-3 py-0.5 rounded-full bg-amber-400/15 text-amber-300 text-[11px] font-bold tracking-wider mb-2">
+        2003–2010 STREET RACING VIBES
+      </div>
+      <h2 id="ovTitle" class="hud-font text-2xl md:text-3xl font-bold italic uppercase text-white mb-1">Aracını Seç</h2>
+      <p id="ovDesc" class="text-xs text-slate-400 mb-5">Virajlı gece otoyolunda trafikten ve polislerden sıyrıl, NOS ile fark aç.</p>
 
-        <!-- ARAÇ SEÇİMİ -->
-        <div class="grid grid-cols-3 gap-2 mb-4 text-left">
-          <button type="button" id="carBtn_tuner" onclick="selectCar('tuner')"
-            class="car-pick p-2.5 rounded-xl border border-amber-400 bg-amber-400/10 transition">
-            <div class="hud-font text-xs font-bold text-amber-300">TUNER</div>
-            <div class="text-[10px] text-slate-300 mt-0.5">Dengeli Sokak</div>
-          </button>
-          <button type="button" id="carBtn_drift" onclick="selectCar('drift')"
-            class="car-pick p-2.5 rounded-xl border border-slate-800 bg-slate-900/80 hover:border-slate-600 transition">
-            <div class="hud-font text-xs font-bold text-sky-300">DRIFT</div>
-            <div class="text-[10px] text-slate-300 mt-0.5">Hızlı NOS Dolum</div>
-          </button>
-          <button type="button" id="carBtn_muscle" onclick="selectCar('muscle')"
-            class="car-pick p-2.5 rounded-xl border border-slate-800 bg-slate-900/80 hover:border-slate-600 transition">
-            <div class="hud-font text-xs font-bold text-rose-300">MUSCLE</div>
-            <div class="text-[10px] text-slate-300 mt-0.5">Yüksek Son Hız</div>
-          </button>
-        </div>
+      <div class="grid grid-cols-3 gap-2.5 mb-5 text-left">
+        <button type="button" id="card_m3" onclick="selectCar('m3')"
+          class="car-card p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/10 transition">
+          <div class="hud-font text-xs md:text-sm font-bold text-amber-300">M3 GTR</div>
+          <div class="text-[10px] text-slate-300 mt-0.5">Gümüş / Mavi</div>
+          <div class="mt-2 space-y-1 text-[9px] text-slate-400 hud-font">
+            <div>HIZ: ★★★★☆</div>
+            <div>VİRAJ: ★★★★★</div>
+          </div>
+        </button>
 
-        <button onclick="beginRace()" class="hud-font w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold italic uppercase tracking-wider py-3 rounded-xl text-base transition shadow-lg shadow-amber-400/20">
-          Yarışa Başla ➔
+        <button type="button" id="card_supra" onclick="selectCar('supra')"
+          class="car-card p-3 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
+          <div class="hud-font text-xs md:text-sm font-bold text-orange-400">SUPRA</div>
+          <div class="text-[10px] text-slate-300 mt-0.5">Turuncu / Karbon</div>
+          <div class="mt-2 space-y-1 text-[9px] text-slate-400 hud-font">
+            <div>HIZ: ★★★★☆</div>
+            <div>NOS: ★★★★★</div>
+          </div>
+        </button>
+
+        <button type="button" id="card_gtr" onclick="selectCar('gtr')"
+          class="car-card p-3 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
+          <div class="hud-font text-xs md:text-sm font-bold text-sky-400">GT-R</div>
+          <div class="text-[10px] text-slate-300 mt-0.5">Bayside Blue</div>
+          <div class="mt-2 space-y-1 text-[9px] text-slate-400 hud-font">
+            <div>HIZ: ★★★★★</div>
+            <div>VİRAJ: ★★★★☆</div>
+          </div>
         </button>
       </div>
-    </div>
 
-    <!-- DOKUNMATİK KONTROLLER (MOBİL) -->
-    <div class="flex md:hidden items-center justify-center gap-2.5 mt-3 w-full max-w-xs hud-font">
-      <button onpointerdown="input.left=true" onpointerup="input.left=false" onpointerleave="input.left=false"
-        class="flex-1 bg-slate-900 border border-slate-700 active:bg-slate-800 py-3 rounded-xl font-bold text-sm">◀ SOL</button>
-      <button onpointerdown="input.nos=true" onpointerup="input.nos=false" onpointerleave="input.nos=false"
-        class="flex-1 bg-sky-500/20 border border-sky-400/50 text-sky-300 active:bg-sky-500/30 py-3 rounded-xl font-bold text-sm">⚡ NOS</button>
-      <button onpointerdown="input.right=true" onpointerup="input.right=false" onpointerleave="input.right=false"
-        class="flex-1 bg-slate-900 border border-slate-700 active:bg-slate-800 py-3 rounded-xl font-bold text-sm">SAĞ ▶</button>
+      <button onclick="startRace()" class="hud-font w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold italic uppercase tracking-wider py-3.5 rounded-2xl text-base transition shadow-lg shadow-amber-400/20">
+        Asfalta Çık ➔
+      </button>
     </div>
-  </main>
+  </div>
 
-  <footer class="hud-font text-xs text-slate-500 mt-2.5 flex items-center gap-4">
-    <span>MESAFE: <strong id="hudDist" class="text-slate-300">0m</strong></span>
-    <span>•</span>
-    <span>EN İYİ SKOR: <strong id="hudBest" class="text-amber-300">0</strong></span>
-  </footer>
+  <!-- MOBİL KONTROLLER -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex md:hidden gap-2.5 w-76 hud-font">
+    <button onpointerdown="keys.left=true" onpointerup="keys.left=false" onpointerleave="keys.left=false"
+      class="flex-1 bg-slate-900/90 border border-slate-700 py-3.5 rounded-xl font-bold text-sm">◀ SOL</button>
+    <button onpointerdown="keys.nos=true" onpointerup="keys.nos=false" onpointerleave="keys.nos=false"
+      class="flex-1 bg-sky-500/25 border border-sky-400/50 text-sky-300 py-3.5 rounded-xl font-bold text-sm">⚡ NOS</button>
+    <button onpointerdown="keys.right=true" onpointerup="keys.right=false" onpointerleave="keys.right=false"
+      class="flex-1 bg-slate-900/90 border border-slate-700 py-3.5 rounded-xl font-bold text-sm">SAĞ ▶</button>
+  </div>
 
   <script>
-    const canvas = document.getElementById("raceCanvas");
-    const ctx = canvas.getContext("2d");
-
-    const roadX = 56;
-    const roadW = canvas.width - 112;
-    const lanes = 4;
-    const laneW = roadW / lanes;
-
-    const CAR_PRESETS = {
-      tuner:  { name: "TUNER",  color: "#f59e0b", accent: "#fef08a", topSpeed: 12.2, steer: 5.2, nosGain: 0.28, nosDrain: 0.95 },
-      drift:  { name: "DRIFT",  color: "#38bdf8", accent: "#e0f2fe", topSpeed: 11.4, steer: 6.3, nosGain: 0.45, nosDrain: 0.85 },
-      muscle: { name: "MUSCLE", color: "#ef4444", accent: "#fecaca", topSpeed: 13.4, steer: 4.7, nosGain: 0.24, nosDrain: 1.05 }
+    const CAR_CONFIG = {
+      m3: {
+        name: "BMW M3 GTR",
+        bodyColor: 0xe2e8f0,
+        stripeColor: 0x1d4ed8,
+        neonColor: 0x38bdf8,
+        topSpeed: 1.02,
+        steerSpeed: 0.155,
+        nosRegen: 0.25,
+        nosBurn: 0.9
+      },
+      supra: {
+        name: "Toyota Supra",
+        bodyColor: 0xf97316,
+        stripeColor: 0x0f172a,
+        neonColor: 0xfb923c,
+        topSpeed: 1.05,
+        steerSpeed: 0.142,
+        nosRegen: 0.38,
+        nosBurn: 0.8
+      },
+      gtr: {
+        name: "Nissan GT-R",
+        bodyColor: 0x0284c7,
+        stripeColor: 0x090d16,
+        neonColor: 0x38bdf8,
+        topSpeed: 1.13,
+        steerSpeed: 0.136,
+        nosRegen: 0.22,
+        nosBurn: 0.98
+      }
     };
 
-    let selectedCarKey = "tuner";
-    function selectCar(key) {
-      selectedCarKey = key;
-      document.querySelectorAll(".car-pick").forEach(btn => {
-        btn.classList.remove("border-amber-400", "bg-amber-400/10");
-        btn.classList.add("border-slate-800", "bg-slate-900/80");
+    let chosenCar = "m3";
+    function selectCar(id) {
+      chosenCar = id;
+      document.querySelectorAll(".car-card").forEach(el => {
+        el.classList.remove("border-amber-400", "bg-amber-400/10");
+        el.classList.add("border-slate-800", "bg-slate-900/85");
       });
-      const active = document.getElementById("carBtn_" + key);
-      if (active) {
-        active.classList.remove("border-slate-800", "bg-slate-900/80");
-        active.classList.add("border-amber-400", "bg-amber-400/10");
+      const target = document.getElementById("card_" + id);
+      if (target) {
+        target.classList.remove("border-slate-800", "bg-slate-900/85");
+        target.classList.add("border-amber-400", "bg-amber-400/10");
       }
     }
 
-    const input = { left: false, right: false, up: false, down: false, nos: false };
+    const keys = { left: false, right: false, up: false, down: false, nos: false };
     window.addEventListener("keydown", e => {
       const k = e.key.toLowerCase();
-      if (k === "arrowleft" || k === "a") input.left = true;
-      if (k === "arrowright" || k === "d") input.right = true;
-      if (k === "arrowup" || k === "w") input.up = true;
-      if (k === "arrowdown" || k === "s") input.down = true;
-      if (k === "shift" || k === " ") { e.preventDefault(); input.nos = true; }
+      if (k === "arrowleft" || k === "a") keys.left = true;
+      if (k === "arrowright" || k === "d") keys.right = true;
+      if (k === "arrowup" || k === "w") keys.up = true;
+      if (k === "arrowdown" || k === "s") keys.down = true;
+      if (k === "shift" || k === " ") { e.preventDefault(); keys.nos = true; }
     });
     window.addEventListener("keyup", e => {
       const k = e.key.toLowerCase();
-      if (k === "arrowleft" || k === "a") input.left = false;
-      if (k === "arrowright" || k === "d") input.right = false;
-      if (k === "arrowup" || k === "w") input.up = false;
-      if (k === "arrowdown" || k === "s") input.down = false;
-      if (k === "shift" || k === " ") input.nos = false;
+      if (k === "arrowleft" || k === "a") keys.left = false;
+      if (k === "arrowright" || k === "d") keys.right = false;
+      if (k === "arrowup" || k === "w") keys.up = false;
+      if (k === "arrowdown" || k === "s") keys.down = false;
+      if (k === "shift" || k === " ") keys.nos = false;
     });
 
-    // Basit WebAudio Motor Sesi
-    let audioCtx = null, engineOsc = null, engineGain = null, soundEnabled = true;
-    function initAudio() {
-      if (audioCtx) return;
+    // Motor Sesi (WebAudio)
+    let actx = null, osc1 = null, osc2 = null, masterGain = null, soundOn = true;
+    function setupSound() {
+      if (actx) return;
       try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        engineOsc = audioCtx.createOscillator();
-        engineGain = audioCtx.createGain();
-        engineOsc.type = "sawtooth";
-        engineOsc.frequency.value = 55;
-        engineGain.gain.value = 0.0001;
-        engineOsc.connect(engineGain);
-        engineGain.connect(audioCtx.destination);
-        engineOsc.start();
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        osc1 = actx.createOscillator();
+        osc2 = actx.createOscillator();
+        masterGain = actx.createGain();
+        osc1.type = "sawtooth";
+        osc2.type = "triangle";
+        osc1.frequency.value = 58;
+        osc2.frequency.value = 116;
+        masterGain.gain.value = 0.0001;
+        osc1.connect(masterGain);
+        osc2.connect(masterGain);
+        masterGain.connect(actx.destination);
+        osc1.start();
+        osc2.start();
       } catch (_) {}
     }
-    function toggleAudio() {
-      soundEnabled = !soundEnabled;
-      document.getElementById("audioBtn").textContent = soundEnabled ? "🔊" : "🔇";
-      if (!soundEnabled && engineGain && audioCtx) {
-        engineGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("audioToggleBtn").textContent = soundOn ? "🔊" : "🔇";
+      if (!soundOn && masterGain && actx) {
+        masterGain.gain.setTargetAtTime(0.0001, actx.currentTime, 0.05);
       }
     }
-    function updateEngineSound(speedNorm, boosting, active) {
-      if (!soundEnabled || !audioCtx || !engineOsc || !engineGain) return;
+    function updateAudio(normSpeed, boosting, active) {
+      if (!soundOn || !actx || !masterGain) return;
       if (!active) {
-        engineGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+        masterGain.gain.setTargetAtTime(0.0001, actx.currentTime, 0.08);
         return;
       }
-      const targetFreq = 52 + speedNorm * 95 + (boosting ? 42 : 0);
-      const targetVol = 0.025 + speedNorm * 0.03 + (boosting ? 0.02 : 0);
-      engineOsc.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.05);
-      engineGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.06);
+      const f1 = 54 + normSpeed * 92 + (boosting ? 38 : 0);
+      osc1.frequency.setTargetAtTime(f1, actx.currentTime, 0.05);
+      osc2.frequency.setTargetAtTime(f1 * 2.02, actx.currentTime, 0.05);
+      masterGain.gain.setTargetAtTime(0.022 + normSpeed * 0.025 + (boosting ? 0.018 : 0), actx.currentTime, 0.06);
     }
 
-    let bestScore = Number(localStorage.getItem("midnight_street_best") || 0);
-    document.getElementById("hudBest").textContent = bestScore;
+    // THREE.JS SAHNE KURULUMU
+    const root = document.getElementById("sceneContainer");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x040711);
+    scene.fog = new THREE.FogExp2(0x040711, 0.0135);
 
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 180);
+    camera.position.set(0, 4.1, 9.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    root.appendChild(renderer.domElement);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Işıklandırma
+    scene.add(new THREE.AmbientLight(0x94a3b8, 0.8));
+    const moonLight = new THREE.DirectionalLight(0xe0f2fe, 1.1);
+    moonLight.position.set(8, 18, 10);
+    scene.add(moonLight);
+
+    // Ufukta Gece Şehri Silüeti
+    const skylineGroup = new THREE.Group();
+    const bldgMat = new THREE.MeshBasicMaterial({ color: 0x0b1222 });
+    const winMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+    for (let i = -14; i <= 14; i++) {
+      const h = 8 + ((Math.abs(i * 7) % 14));
+      const w = 3.2;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 3), bldgMat);
+      b.position.set(i * 3.8, h / 2 - 1, -135 - (Math.abs(i) % 3) * 6);
+      skylineGroup.add(b);
+
+      if (i % 2 === 0) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.1), winMat);
+        win.position.set(b.position.x, h * 0.65, b.position.z + 1.55);
+        skylineGroup.add(win);
+      }
+    }
+    scene.add(skylineGroup);
+
+    // Yol Segmentleri (Viraj hissi için parçalı yol)
+    const SEGMENTS = 36;
+    const SEG_LEN = 4.2;
+    const roadSegments = [];
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.72 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 });
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    const poleMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
+    const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+
+    for (let i = 0; i < SEGMENTS; i++) {
+      const seg = new THREE.Group();
+
+      const asphalt = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.2, SEG_LEN + 0.1), roadMat);
+      asphalt.position.y = -0.1;
+      seg.add(asphalt);
+
+      const leftB = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.6, SEG_LEN + 0.1), railMat);
+      leftB.position.set(-5.9, 0.25, 0);
+      const rightB = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.6, SEG_LEN + 0.1), railMat);
+      rightB.position.set(5.9, 0.25, 0);
+      seg.add(leftB, rightB);
+
+      if (i % 2 === 0) {
+        for (const lx of [-2.8, 0, 2.8]) {
+          const st = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 2.2), stripeMat);
+          st.position.set(lx, 0.01, 0);
+          seg.add(st);
+        }
+      }
+
+      // Sokak lambaları (her 4 segmentte bir)
+      if (i % 4 === 0) {
+        for (const side of [-1, 1]) {
+          const pole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.4, 0.14), poleMat);
+          pole.position.set(side * 6.3, 2.2, 0);
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.12), poleMat);
+          arm.position.set(side * 5.7, 4.35, 0);
+          const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 0.24), lampBulbMat);
+          bulb.position.set(side * 5.2, 4.28, 0);
+          seg.add(pole, arm, bulb);
+        }
+      }
+
+      seg.position.z = 12 - i * SEG_LEN;
+      scene.add(seg);
+      roadSegments.push(seg);
+    }
+
+    function createDetailedCar({ bodyColor, stripeColor, neonColor = null, isPolice = false, isPlayer = false }) {
+      const car = new THREE.Group();
+
+      // Alt gövde
+      const lower = new THREE.Mesh(
+        new THREE.BoxGeometry(1.66, 0.46, 3.45),
+        new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.3, metalness: 0.55 })
+      );
+      lower.position.y = 0.44;
+      car.add(lower);
+
+      // Kabin / Tavan
+      const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(1.32, 0.42, 1.65),
+        new THREE.MeshStandardMaterial({ color: isPolice ? 0xffffff : 0x0f172a, roughness: 0.2, metalness: 0.7 })
+      );
+      cabin.position.set(0, 0.86, -0.12);
+      car.add(cabin);
+
+      // Yarış şeridi
+      if (stripeColor !== null) {
+        const st1 = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.025, 3.46),
+          new THREE.MeshBasicMaterial({ color: stripeColor })
+        );
+        st1.position.set(-0.22, 0.68, 0);
+        const st2 = st1.clone();
+        st2.position.x = 0.22;
+        car.add(st1, st2);
+      }
+
+      // Arka GT Spoyler (Oyuncu ve yarış araçları)
+      if (isPlayer || !isPolice) {
+        const wing = new THREE.Mesh(
+          new THREE.BoxGeometry(1.64, 0.07, 0.28),
+          new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.4 })
+        );
+        wing.position.set(0, 0.94, 1.52);
+        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.16), new THREE.MeshBasicMaterial({ color: 0x1e293b }));
+        legL.position.set(-0.55, 0.78, 1.52);
+        const legR = legL.clone();
+        legR.position.x = 0.55;
+        car.add(wing, legL, legR);
+      }
+
+      // 4 Tekerlek
+      const wheels = [];
+      const wGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.26, 14);
+      wGeo.rotateZ(Math.PI / 2);
+      const wMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
+      for (const wx of [-0.82, 0.82]) {
+        for (const wz of [-1.08, 1.08]) {
+          const w = new THREE.Mesh(wGeo, wMat);
+          w.position.set(wx, 0.34, wz);
+          car.add(w);
+          wheels.push(w);
+        }
+      }
+      car.userData.wheels = wheels;
+
+      // Arka stoplar
+      const tailMat = new THREE.MeshBasicMaterial({ color: isPlayer ? 0xef4444 : 0xf43f5e });
+      const tL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.06), tailMat);
+      tL.position.set(-0.52, 0.52, 1.74);
+      const tR = tL.clone();
+      tR.position.x = 0.52;
+      car.add(tL, tR);
+
+      // Alt neon ışığı (Underground havası)
+      if (neonColor) {
+        const neon = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.85, 3.5),
+          new THREE.MeshBasicMaterial({ color: neonColor, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+        );
+        neon.rotation.x = -Math.PI / 2;
+        neon.position.y = 0.03;
+        car.add(neon);
+      }
+
+      // NOS Egzoz Alevleri (Sadece oyuncu)
+      if (isPlayer) {
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
+        const fL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), flameMat);
+        fL.rotation.x = Math.PI / 2;
+        fL.position.set(-0.42, 0.32, 2.05);
+        fL.visible = false;
+        const fR = fL.clone();
+        fR.position.x = 0.42;
+        car.add(fL, fR);
+        car.userData.flames = [fL, fR];
+      }
+
+      // Polis Tepe Çakarı
+      if (isPolice) {
+        const barRed = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.22), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        barRed.position.set(-0.26, 1.13, -0.1);
+        const barBlue = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.22), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
+        barBlue.position.set(0.26, 1.13, -0.1);
+        car.add(barRed, barBlue);
+        car.userData.siren = [barRed, barBlue];
+      }
+
+      return car;
+    }
+
+    let playerMesh = createDetailedCar({ ...CAR_CONFIG.m3, isPlayer: true });
+    playerMesh.position.set(0, 0, 3.6);
+    scene.add(playerMesh);
+
+    const LANES = [-4.0, -1.35, 1.35, 4.0];
+    let trafficList = [];
     let running = false;
     let score = 0;
     let distance = 0;
-    let speed = 6.5;
+    let speed = 0.48;
     let nos = 100;
-    let scrollY = 0;
-    let spawnCooldown = 0;
-    let policeTimer = 0;
-    let shake = 0;
-    let cars = [];
-    let particles = [];
-    let popupTimeout = null;
+    let spawnTimer = 0;
+    let copTimer = 160;
+    let roadCurvePhase = 0;
+    let calloutTimer = null;
 
-    const player = {
-      w: 44,
-      h: 82,
-      x: canvas.width / 2 - 22,
-      y: canvas.height - 122,
-      tilt: 0
-    };
+    let bestScore = Number(localStorage.getItem("midnight_3d_best") || 0);
+    document.getElementById("bestVal").textContent = bestScore;
 
-    function showCallout(text) {
-      const el = document.getElementById("popupCallout");
-      el.textContent = text;
-      el.classList.remove("hidden");
-      if (popupTimeout) clearTimeout(popupTimeout);
-      popupTimeout = setTimeout(() => el.classList.add("hidden"), 950);
+    function triggerCallout(text) {
+      const box = document.getElementById("calloutBox");
+      box.textContent = text;
+      box.classList.remove("hidden", "callout-anim");
+      void box.offsetWidth;
+      box.classList.add("callout-anim");
+      if (calloutTimer) clearTimeout(calloutTimer);
+      calloutTimer = setTimeout(() => box.classList.add("hidden"), 1000);
     }
 
-    function getHeatLevel() {
-      if (score >= 4500) return 4;
-      if (score >= 2200) return 3;
+    function getHeat() {
+      if (score >= 5000) return 4;
+      if (score >= 2400) return 3;
       if (score >= 900) return 2;
       return 1;
     }
 
-    function beginRace() {
-      initAudio();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    function getCurveOffsetAtZ(z, phase) {
+      const distAhead = Math.max(0, 8 - z);
+      return Math.sin(phase + distAhead * 0.022) * (distAhead * 0.045);
+    }
+
+    function startRace() {
+      setupSound();
+      if (actx && actx.state === "suspended") actx.resume();
+
+      scene.remove(playerMesh);
+      const cfg = CAR_CONFIG[chosenCar] || CAR_CONFIG.m3;
+      playerMesh = createDetailedCar({ ...cfg, isPlayer: true });
+      playerMesh.position.set(0, 0, 3.6);
+      scene.add(playerMesh);
+
+      trafficList.forEach(t => scene.remove(t.mesh));
+      trafficList = [];
 
       score = 0;
       distance = 0;
-      speed = 6.8;
+      speed = 0.5;
       nos = 100;
-      cars = [];
-      particles = [];
-      spawnCooldown = 0;
-      policeTimer = 180;
-      shake = 0;
-      player.x = canvas.width / 2 - player.w / 2;
-      player.y = canvas.height - 122;
-      player.tilt = 0;
+      spawnTimer = 0;
+      copTimer = 140;
+      roadCurvePhase = 0;
 
       running = true;
-      document.getElementById("menuOverlay").classList.add("hidden");
-      requestAnimationFrame(loop);
+      document.getElementById("menuModal").classList.add("hidden");
+      loop();
     }
 
     function endRace() {
       running = false;
-      updateEngineSound(0, false, false);
+      updateAudio(0, false, false);
+      document.getElementById("nosVignette").style.opacity = "0";
       if (score > bestScore) {
         bestScore = score;
-        localStorage.setItem("midnight_street_best", String(bestScore));
-        document.getElementById("hudBest").textContent = bestScore;
+        localStorage.setItem("midnight_3d_best", String(bestScore));
+        document.getElementById("bestVal").textContent = bestScore;
       }
-      document.getElementById("ovTag").textContent = "WRECKED / YARIŞ SONU";
+      document.getElementById("ovBadge").textContent = "WRECKED / YARIŞ SONU";
       document.getElementById("ovTitle").textContent = "Araç Hasar Aldı!";
-      document.getElementById("ovSub").textContent = `Skorun: ${score} • Mesafe: ${Math.round(distance)}m • Rekor: ${bestScore}`;
-      document.getElementById("menuOverlay").classList.remove("hidden");
+      document.getElementById("ovDesc").textContent = `Skor: ${score} • Mesafe: ${Math.round(distance)}m • Rekor: ${bestScore}`;
+      document.getElementById("menuModal").classList.remove("hidden");
     }
 
-    function spawnCar(isPolice = false, isRival = false) {
-      const lane = Math.floor(Math.random() * lanes);
-      const w = 44;
-      const h = 80;
-      const x = roadX + lane * laneW + (laneW - w) / 2;
-      const overlapSpawn = cars.some(c => Math.abs(c.x - x) < 12 && c.y < 145);
-      if (overlapSpawn) return;
+    function spawnTrafficEntity(forcePolice = false) {
+      const laneIdx = Math.floor(Math.random() * LANES.length);
+      const laneX = LANES[laneIdx];
+      const tooClose = trafficList.some(t => Math.abs(t.laneX - laneX) < 0.5 && t.z < -82);
+      if (tooClose) return;
 
-      const rivalColors = ["#a855f7", "#10b981", "#ec4899"];
-      const trafficColors = ["#475569", "#2563eb", "#ca8a04", "#0d9488", "#dc2626"];
+      const isPolice = forcePolice;
+      const palette = [0xef4444, 0x10b981, 0xa855f7, 0xeab308, 0x64748b];
+      const mesh = isPolice
+        ? createDetailedCar({ bodyColor: 0x0f172a, stripeColor: 0xffffff, isPolice: true })
+        : createDetailedCar({ bodyColor: palette[Math.floor(Math.random() * palette.length)], stripeColor: null });
 
-      cars.push({
-        x,
-        y: -100,
-        w,
-        h,
+      const z = -115;
+      mesh.position.set(laneX + getCurveOffsetAtZ(z, roadCurvePhase), 0, z);
+      scene.add(mesh);
+
+      trafficList.push({
+        mesh,
+        laneX,
+        z,
+        relSpeed: isPolice ? (0.32 + Math.random() * 0.14) : (0.22 + Math.random() * 0.18),
         isPolice,
-        isRival,
-        color: isPolice ? "#1e293b" : (isRival ? rivalColors[Math.floor(Math.random() * rivalColors.length)] : trafficColors[Math.floor(Math.random() * trafficColors.length)]),
-        relSpeed: isRival ? (3.2 + Math.random() * 1.4) : (isPolice ? (2.6 + Math.random() * 1.2) : (1.4 + Math.random() * 2.2)),
         nearMissed: false,
-        sirenPhase: Math.random() * Math.PI * 2
+        phase: Math.random() * 6
       });
-    }
-
-    function hitTest(a, b) {
-      return (
-        a.x + 5 < b.x + b.w - 5 &&
-        a.x + a.w - 5 > b.x + 5 &&
-        a.y + 6 < b.y + b.h - 6 &&
-        a.y + a.h - 6 > b.y + 6
-      );
-    }
-
-    function update() {
-      const preset = CAR_PRESETS[selectedCarKey] || CAR_PRESETS.tuner;
-      const boosting = input.nos && nos > 1.5;
-
-      if (boosting) {
-        nos = Math.max(0, nos - preset.nosDrain);
-        shake = Math.max(shake, 3.2);
-      } else {
-        nos = Math.min(100, nos + preset.nosGain);
-      }
-
-      const throttleMult = input.up ? 1.18 : (input.down ? 0.62 : 1.0);
-      const heat = getHeatLevel();
-      const targetSpeed = (preset.topSpeed * 0.68 * throttleMult) + (boosting ? 5.2 : 0) + (heat - 1) * 0.75;
-      speed += (targetSpeed - speed) * 0.085;
-
-      let targetTilt = 0;
-      if (input.left) {
-        player.x -= preset.steer * (boosting ? 1.18 : 1);
-        targetTilt = -0.09;
-      }
-      if (input.right) {
-        player.x += preset.steer * (boosting ? 1.18 : 1);
-        targetTilt = 0.09;
-      }
-      player.tilt += (targetTilt - player.tilt) * 0.2;
-      player.x = Math.max(roadX + 5, Math.min(roadX + roadW - player.w - 5, player.x));
-
-      scrollY = (scrollY + speed * 2.8) % 72;
-      distance += speed * 0.22;
-
-      // Egzoz / NOS kıvılcımları
-      if (boosting || Math.random() < 0.45) {
-        particles.push({
-          x: player.x + player.w * 0.5 + (Math.random() - 0.5) * 14,
-          y: player.y + player.h,
-          vx: (Math.random() - 0.5) * 1.4,
-          vy: 2.5 + speed * 0.4,
-          life: 1,
-          color: boosting ? "#38bdf8" : "#f59e0b"
-        });
-      }
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.life -= 0.06;
-        if (pt.life <= 0) particles.splice(i, 1);
-      }
-
-      // Araç üretimi
-      spawnCooldown -= speed * 0.16;
-      if (spawnCooldown <= 0) {
-        const isRival = Math.random() < 0.22;
-        spawnCar(false, isRival);
-        spawnCooldown = Math.max(10, 22 - heat * 2.3);
-      }
-
-      policeTimer -= 1;
-      if (policeTimer <= 0 && heat >= 2) {
-        spawnCar(true, false);
-        policeTimer = Math.max(140, 290 - heat * 35);
-      }
-
-      // Araç hareketi, çarpışma ve kıl payı
-      for (let i = cars.length - 1; i >= 0; i--) {
-        const c = cars[i];
-        c.y += speed * 1.48 - c.relSpeed;
-        c.sirenPhase += 0.25;
-
-        if (hitTest(player, c)) {
-          shake = 10;
-          endRace();
-          return;
-        }
-
-        const nearY = Math.abs((c.y + c.h) - (player.y + player.h * 0.5)) < 24;
-        const nearX = Math.abs((c.x + c.w * 0.5) - (player.x + player.w * 0.5)) < laneW * 0.92;
-        if (!c.nearMissed && nearY && nearX && c.y > player.y) {
-          c.nearMissed = true;
-          const bonus = c.isPolice ? 120 : (c.isRival ? 90 : 50);
-          score += bonus;
-          nos = Math.min(100, nos + 12);
-          showCallout(c.isPolice ? `🚨 COP EVADE +${bonus}` : `⚡ NEAR MISS +${bonus}`);
-        }
-
-        if (c.y > canvas.height + 130) {
-          cars.splice(i, 1);
-        }
-      }
-
-      score += boosting ? 3 : 1;
-      shake = Math.max(0, shake - 0.35);
-
-      const kmh = Math.round(speed * 22);
-      document.getElementById("hudScore").textContent = score;
-      document.getElementById("hudSpeed").textContent = `${kmh} KM/H`;
-      document.getElementById("hudNosPct").textContent = `${Math.round(nos)}%`;
-      document.getElementById("hudNosBar").style.width = `${Math.round(nos)}%`;
-      document.getElementById("hudDist").textContent = `${Math.round(distance)}m`;
-      document.getElementById("heatBadge").textContent = `HEAT ${heat}`;
-
-      updateEngineSound(Math.min(1, speed / 15), boosting, true);
-    }
-
-    function drawVehicle(c, isPlayer = false, boosting = false) {
-      ctx.save();
-      const cx = c.x + c.w / 2;
-      const cy = c.y + c.h / 2;
-      ctx.translate(cx, cy);
-      if (isPlayer) ctx.rotate(player.tilt);
-
-      if (boosting) {
-        ctx.shadowColor = "#38bdf8";
-        ctx.shadowBlur = 22;
-      } else if (c.isRival) {
-        ctx.shadowColor = c.color;
-        ctx.shadowBlur = 12;
-      }
-
-      // Gövde
-      ctx.fillStyle = c.color;
-      ctx.beginPath();
-      ctx.roundRect(-c.w / 2, -c.h / 2, c.w, c.h, 9);
-      ctx.fill();
-
-      // Yarış şeridi çizgisi
-      if (isPlayer || c.isRival) {
-        ctx.fillStyle = "rgba(255,255,255,0.28)";
-        ctx.fillRect(-3, -c.h / 2 + 4, 6, c.h - 8);
-      }
-
-      // Camlar
-      ctx.fillStyle = "rgba(9, 13, 22, 0.85)";
-      ctx.beginPath();
-      ctx.roundRect(-c.w / 2 + 6, isPlayer ? -14 : -4, c.w - 12, 18, 4);
-      ctx.fill();
-
-      // Farlar / Stop lambaları
-      ctx.fillStyle = isPlayer ? "#fef08a" : "#fb7185";
-      ctx.fillRect(-c.w / 2 + 5, isPlayer ? -c.h / 2 + 2 : c.h / 2 - 6, 9, 4);
-      ctx.fillRect(c.w / 2 - 14, isPlayer ? -c.h / 2 + 2 : c.h / 2 - 6, 9, 4);
-
-      // Polis çakarı
-      if (c.isPolice) {
-        const redOn = Math.sin(c.sirenPhase) > 0;
-        ctx.fillStyle = redOn ? "#ef4444" : "#3b82f6";
-        ctx.fillRect(-10, -4, 9, 6);
-        ctx.fillStyle = redOn ? "#3b82f6" : "#ef4444";
-        ctx.fillRect(1, -4, 9, 6);
-      }
-
-      ctx.restore();
-    }
-
-    function render() {
-      ctx.save();
-      if (shake > 0.2) {
-        ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-      }
-
-      ctx.clearRect(-20, -20, canvas.width + 40, canvas.height + 40);
-
-      // Gece zemin & kenar lambaları
-      ctx.fillStyle = "#070b14";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Asfalt şerit
-      ctx.fillStyle = "#121826";
-      ctx.fillRect(roadX, 0, roadW, canvas.height);
-
-      // Kenar bariyerleri
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(roadX - 5, 0, 5, canvas.height);
-      ctx.fillRect(roadX + roadW, 0, 5, canvas.height);
-
-      // Yol çizgileri
-      ctx.fillStyle = "rgba(241, 245, 249, 0.34)";
-      for (let i = 1; i < lanes; i++) {
-        const lx = roadX + i * laneW - 1.5;
-        for (let y = -72 + scrollY; y < canvas.height + 72; y += 72) {
-          ctx.fillRect(lx, y, 3, 36);
-        }
-      }
-
-      // Hız çizgileri (Nitro / yüksek hız)
-      const boosting = running && input.nos && nos > 1.5;
-      if (boosting || speed > 10) {
-        ctx.strokeStyle = boosting ? "rgba(56, 189, 248, 0.25)" : "rgba(255, 255, 255, 0.08)";
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 8; i++) {
-          const sx = 12 + ((i * 59) % (canvas.width - 24));
-          const sy = ((scrollY * 3 + i * 95) % canvas.height);
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(sx, sy + 28);
-          ctx.stroke();
-        }
-      }
-
-      // Parçacıklar
-      for (const pt of particles) {
-        ctx.globalAlpha = Math.max(0, pt.life);
-        ctx.fillStyle = pt.color;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, boosting ? 4 : 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      // Trafik, rakipler ve polisler
-      for (const c of cars) {
-        drawVehicle(c, false, false);
-      }
-
-      // Oyuncu aracı
-      const preset = CAR_PRESETS[selectedCarKey] || CAR_PRESETS.tuner;
-      drawVehicle({ x: player.x, y: player.y, w: player.w, h: player.h, color: preset.color, isRival: false }, true, boosting);
-
-      ctx.restore();
     }
 
     function loop() {
       if (!running) return;
-      update();
-      render();
       requestAnimationFrame(loop);
+
+      const cfg = CAR_CONFIG[chosenCar] || CAR_CONFIG.m3;
+      const boosting = keys.nos && nos > 1.2;
+      if (boosting) nos = Math.max(0, nos - cfg.nosBurn);
+      else nos = Math.min(100, nos + cfg.nosRegen);
+
+      const heat = getHeat();
+      const throttle = keys.up ? 1.18 : (keys.down ? 0.62 : 1.0);
+      const targetSpeed = cfg.topSpeed * 0.62 * throttle + (boosting ? 0.46 : 0) + (heat - 1) * 0.055;
+      speed += (targetSpeed - speed) * 0.085;
+
+      if (keys.left) playerMesh.userData.laneX = (playerMesh.userData.laneX || 0) - cfg.steerSpeed;
+      if (keys.right) playerMesh.userData.laneX = (playerMesh.userData.laneX || 0) + cfg.steerSpeed;
+      const pLaneX = Math.max(-4.5, Math.min(4.5, playerMesh.userData.laneX || 0));
+      playerMesh.userData.laneX = pLaneX;
+
+      roadCurvePhase += speed * 0.018;
+      const roadOffsetAtPlayer = getCurveOffsetAtZ(playerMesh.position.z, roadCurvePhase);
+      playerMesh.position.x = pLaneX + roadOffsetAtPlayer;
+
+      // Araç yatışı ve tekerlek dönüşü
+      const targetYaw = (keys.left ? 0.13 : 0) + (keys.right ? -0.13 : 0);
+      playerMesh.rotation.y += (targetYaw - playerMesh.rotation.y) * 0.2;
+      if (playerMesh.userData.wheels) {
+        playerMesh.userData.wheels.forEach(w => { w.rotation.x -= speed * 0.55; });
+      }
+      if (playerMesh.userData.flames) {
+        playerMesh.userData.flames.forEach(f => {
+          f.visible = boosting;
+          if (boosting) f.scale.y = 0.8 + Math.random() * 0.6;
+        });
+      }
+
+      // Kamera FOV & takip
+      const targetFov = boosting ? 74 : (62 + speed * 5);
+      camera.fov += (targetFov - camera.fov) * 0.1;
+      camera.updateProjectionMatrix();
+      camera.position.x += (playerMesh.position.x * 0.72 - camera.position.x) * 0.14;
+      camera.position.y = 4.05 + (boosting ? (Math.random() - 0.5) * 0.06 : 0);
+      camera.lookAt(playerMesh.position.x * 0.5 + getCurveOffsetAtZ(-24, roadCurvePhase) * 0.5, 1.1, -24);
+
+      document.getElementById("nosVignette").style.opacity = boosting ? "1" : "0";
+
+      // Yol segmentlerini kaydır ve viraj ver
+      for (const seg of roadSegments) {
+        seg.position.z += speed * 1.55;
+        if (seg.position.z > 16) {
+          seg.position.z -= SEGMENTS * SEG_LEN;
+        }
+        seg.position.x = getCurveOffsetAtZ(seg.position.z, roadCurvePhase);
+      }
+
+      // Trafik ve polis üretimi
+      spawnTimer -= speed * 2.1;
+      if (spawnTimer <= 0) {
+        spawnTrafficEntity(false);
+        spawnTimer = Math.max(10, 21 - heat * 2);
+      }
+      copTimer -= 1;
+      if (copTimer <= 0 && heat >= 2) {
+        spawnTrafficEntity(true);
+        copTimer = Math.max(130, 270 - heat * 32);
+      }
+
+      // Trafik güncellemesi
+      for (let i = trafficList.length - 1; i >= 0; i--) {
+        const t = trafficList[i];
+        t.z += speed * 1.45 - t.relSpeed;
+        t.phase += 0.25;
+        t.mesh.position.z = t.z;
+        t.mesh.position.x = t.laneX + getCurveOffsetAtZ(t.z, roadCurvePhase);
+
+        if (t.mesh.userData.wheels) {
+          t.mesh.userData.wheels.forEach(w => { w.rotation.x -= 0.25; });
+        }
+        if (t.isPolice && t.mesh.userData.siren) {
+          const flip = Math.sin(t.phase) > 0;
+          t.mesh.userData.siren[0].material.color.setHex(flip ? 0xef4444 : 0x1e293b);
+          t.mesh.userData.siren[1].material.color.setHex(flip ? 0x1e293b : 0x3b82f6);
+        }
+
+        const dx = Math.abs(t.laneX - pLaneX);
+        const dz = Math.abs(t.z - playerMesh.position.z);
+        if (dx < 1.38 && dz < 2.95) {
+          endRace();
+          return;
+        }
+
+        if (!t.nearMissed && dz < 3.4 && dx < 2.4 && t.z > playerMesh.position.z) {
+          t.nearMissed = true;
+          const pts = t.isPolice ? 150 : 75;
+          score += pts;
+          nos = Math.min(100, nos + 14);
+          triggerCallout(t.isPolice ? `🚨 COP EVADE +${pts}` : `⚡ NEAR MISS +${pts}`);
+        }
+
+        if (t.z > 18) {
+          scene.remove(t.mesh);
+          trafficList.splice(i, 1);
+        }
+      }
+
+      score += boosting ? 3 : 1;
+      distance += speed * 0.45;
+
+      document.getElementById("scoreVal").textContent = score;
+      document.getElementById("speedVal").textContent = `${Math.round(speed * 255)} KM/H`;
+      document.getElementById("nosVal").textContent = `${Math.round(nos)}%`;
+      document.getElementById("nosBar").style.width = `${Math.round(nos)}%`;
+      document.getElementById("distVal").textContent = `${Math.round(distance)}m`;
+      document.getElementById("heatPill").textContent = `HEAT ${heat}`;
+
+      updateAudio(Math.min(1, speed / 1.5), boosting, true);
+      renderer.render(scene, camera);
     }
 
-    render();
+    renderer.render(scene, camera);
   </script>
 </body>
 </html>
