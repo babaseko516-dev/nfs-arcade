@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BMW Underground '05 — Sunset Highway & Garage</title>
+  <title>BMW Underground '05 — GLTF 3D Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -37,7 +38,7 @@
   <div id="nosVignette" class="pointer-events-none fixed inset-0 opacity-0 transition-opacity duration-150"
     style="background: radial-gradient(circle at center, transparent 50%, rgba(56, 189, 248, 0.25) 100%);"></div>
 
-  <!-- SOL ÜST KOMPAKT RADAR / DURUM KUTUSU -->
+  <!-- SOL ÜST KOMPAKT RADAR -->
   <aside class="fixed top-3 left-3 z-10 bg-slate-950/75 backdrop-blur-md border border-white/15 rounded-2xl p-2.5 w-36 shadow-xl">
     <div class="flex items-center justify-between text-[10px] hud-font text-amber-300 mb-1">
       <span>RADAR</span>
@@ -55,7 +56,7 @@
     </div>
   </aside>
 
-  <!-- SAĞ ÜST NFSU2 TARZI KISAYOL & TELEMETRİ PANELİ -->
+  <!-- SAĞ ÜST KISAYOL & TELEMETRİ -->
   <aside class="fixed top-3 right-3 z-10 bg-slate-950/80 backdrop-blur-md border border-white/15 rounded-2xl p-3 w-52 shadow-xl space-y-2">
     <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
       <span class="text-xs font-extrabold text-white truncate">Hoş geldin, Kaan</span>
@@ -81,7 +82,11 @@
       </div>
     </div>
 
-    <div class="pt-1.5 border-t border-white/10 hud-font">
+    <div id="modelStatusLine" class="text-[10px] text-amber-200/90 bg-slate-900/90 border border-white/10 rounded-lg px-2 py-1">
+      3D Model: Bekleniyor...
+    </div>
+
+    <div class="pt-1 border-t border-white/10 hud-font">
       <div class="flex items-baseline justify-between">
         <span id="speedVal" class="text-base font-bold italic text-emerald-400">0 KM/H</span>
         <span id="distVal" class="text-[11px] text-slate-400">0m</span>
@@ -108,31 +113,30 @@
   <div id="menuModal" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]">
     <div class="bg-slate-950/92 border border-amber-400/35 rounded-3xl p-6 max-w-md w-full text-center shadow-2xl">
       <div id="ovBadge" class="hud-font inline-block px-3 py-0.5 rounded-full bg-amber-400/15 text-amber-300 text-[11px] font-bold tracking-wider mb-2">
-        UNDERGROUND SUNSET & HIGHWAY • BMW EDITION
+        GLTF 3D GARAGE • BMW EDITION
       </div>
       <h2 id="ovTitle" class="hud-font text-2xl md:text-3xl font-bold italic uppercase text-white mb-1">BMW Seç</h2>
-      <p id="ovDesc" class="text-xs text-slate-400 mb-4">Alaca karanlık otoyol ve üst geçit altında gazı sen ver, S ile güçlü fren yap.</p>
+      <p id="ovDesc" class="text-xs text-slate-400 mb-4">models/ klasöründeki .glb araçları yükler; dosya yoksa yedek 3D modele geçer.</p>
 
-      <!-- BMW KADROSU -->
       <div class="grid grid-cols-3 gap-2 mb-4 text-left">
         <button type="button" id="card_m3gtr" onclick="selectCar('m3gtr')"
           class="car-card p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-400/10 transition">
           <div class="hud-font text-xs font-bold text-sky-300">M3 GTR</div>
-          <div class="text-[10px] text-slate-300">Gümüş / Mavi</div>
+          <div class="text-[10px] text-slate-300">models/m3gtr.glb</div>
           <div class="mt-1 text-[9px] text-slate-400 hud-font">DENGELİ • GT KANAT</div>
         </button>
 
         <button type="button" id="card_m5" onclick="selectCar('m5')"
           class="car-card p-2.5 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
           <div class="hud-font text-xs font-bold text-amber-300">M5 E60</div>
-          <div class="text-[10px] text-slate-300">Siyah / V10</div>
+          <div class="text-[10px] text-slate-300">models/m5.glb</div>
           <div class="mt-1 text-[9px] text-slate-400 hud-font">YÜKSEK SON HIZ</div>
         </button>
 
         <button type="button" id="card_m4" onclick="selectCar('m4')"
           class="car-card p-2.5 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
           <div class="hud-font text-xs font-bold text-indigo-300">M4 COMP</div>
-          <div class="text-[10px] text-slate-300">Mavi / Karbon</div>
+          <div class="text-[10px] text-slate-300">models/m4.glb</div>
           <div class="mt-1 text-[9px] text-slate-400 hud-font">KESKİN VİRAJ & NOS</div>
         </button>
       </div>
@@ -191,6 +195,10 @@
     const BMW_GARAGE = {
       m3gtr: {
         name: "BMW M3 GTR",
+        glbUrl: "./models/m3gtr.glb",
+        scale: 1.0,
+        rotationY: 0,
+        yOffset: 0,
         bodyColor: 0xdbe4ee,
         stripeColor: 0x1e40af,
         trimColor: 0x0f172a,
@@ -205,6 +213,10 @@
       },
       m5: {
         name: "BMW M5 E60",
+        glbUrl: "./models/m5.glb",
+        scale: 1.0,
+        rotationY: 0,
+        yOffset: 0,
         bodyColor: 0x1e293b,
         stripeColor: 0xf59e0b,
         trimColor: 0x090d16,
@@ -219,6 +231,10 @@
       },
       m4: {
         name: "BMW M4 Comp",
+        glbUrl: "./models/m4.glb",
+        scale: 1.0,
+        rotationY: 0,
+        yOffset: 0,
         bodyColor: 0x2563eb,
         stripeColor: 0x090d16,
         trimColor: 0x111827,
@@ -245,6 +261,7 @@
         target.classList.remove("border-slate-800", "bg-slate-900/85");
         target.classList.add("border-amber-400", "bg-amber-400/10");
       }
+      refreshPlayerVehicle(false);
     }
 
     const keys = { left: false, right: false, up: false, down: false, nos: false };
@@ -286,7 +303,6 @@
       if (k === "shift" || k === " ") keys.nos = false;
     });
 
-    // Motor Sesi
     let actx = null, osc1 = null, osc2 = null, masterGain = null, soundOn = true;
     function setupSound() {
       if (actx) return;
@@ -327,7 +343,6 @@
       masterGain.gain.setTargetAtTime(0.012 + normSpeed * 0.028 + (boosting ? 0.018 : 0), actx.currentTime, 0.06);
     }
 
-    // NFSU2 Tarzı Akşam / Gün Batımı Gökyüzü Dokusu
     function createSunsetSkyTexture() {
       const c = document.createElement("canvas");
       c.width = 512;
@@ -343,7 +358,6 @@
       return new THREE.CanvasTexture(c);
     }
 
-    // Prosedürel Asfalt Dokusu
     function createAsphaltTexture() {
       const c = document.createElement("canvas");
       c.width = 256;
@@ -365,7 +379,6 @@
       return tex;
     }
 
-    // THREE.JS SAHNE
     const root = document.getElementById("sceneContainer");
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x1b102b);
@@ -385,16 +398,14 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Gün batımı kubbesi
     const skyDome = new THREE.Mesh(
       new THREE.SphereGeometry(175, 24, 16),
       new THREE.MeshBasicMaterial({ map: createSunsetSkyTexture(), side: THREE.BackSide, fog: false })
     );
     scene.add(skyDome);
 
-    // Sıcak gün batımı + mor gölge aydınlatması
-    scene.add(new THREE.AmbientLight(0xb49fcc, 0.85));
-    const sunsetLight = new THREE.DirectionalLight(0xfdba74, 1.35);
+    scene.add(new THREE.AmbientLight(0xb49fcc, 0.9));
+    const sunsetLight = new THREE.DirectionalLight(0xfdba74, 1.45);
     sunsetLight.position.set(-14, 10, -45);
     scene.add(sunsetLight);
 
@@ -403,7 +414,6 @@
     headLight.target.position.set(0, 0, -18);
     scene.add(headLight, headLight.target);
 
-    // Parçalı Yol + Üst Geçit + Palmiye Silüetleri
     const asphaltTex = createAsphaltTexture();
     const SEGMENTS = 38;
     const SEG_LEN = 4.2;
@@ -466,7 +476,6 @@
         }
       }
 
-      // Palmiye ağaçları (NFSU2 sahil/otopark havası)
       if (i % 6 === 2) {
         const pL = makePalmTree(-1);
         pL.position.set(-7.6, 0, 0);
@@ -475,7 +484,6 @@
         seg.add(pL, pR);
       }
 
-      // Üst geçit / otopark köprü geçişi
       if (i % 14 === 0 && i > 0) {
         const span = new THREE.Mesh(new THREE.BoxGeometry(14.2, 0.65, 2.2), archMat);
         span.position.set(0, 5.1, 0);
@@ -491,41 +499,20 @@
       roadSegments.push(seg);
     }
 
-    function createBMWCar({ bodyColor, stripeColor, trimColor = 0x0f172a, neonColor = null, isPolice = false, isPlayer = false }) {
+    function createFallbackBMW({ bodyColor, stripeColor, trimColor = 0x0f172a, neonColor = null, isPolice = false, isPlayer = false }) {
       const car = new THREE.Group();
       const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.22, metalness: 0.72 });
       const darkTrimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.45, metalness: 0.35 });
-      const glassMat = new THREE.MeshStandardMaterial({
-        color: isPolice ? 0xe2e8f0 : 0x08101d,
-        roughness: 0.12,
-        metalness: 0.85
-      });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x08101d, roughness: 0.12, metalness: 0.85 });
 
       const frontNose = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.28, 1.15), bodyMat);
       frontNose.position.set(0, 0.31, -1.32);
       frontNose.rotation.x = 0.06;
       car.add(frontNose);
 
-      const frontLip = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.55), darkTrimMat);
-      frontLip.position.set(0, 0.17, -1.68);
-      car.add(frontLip);
-
       const midBody = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.38, 2.35), bodyMat);
       midBody.position.set(0, 0.42, 0.42);
       car.add(midBody);
-
-      const skirtL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 2.15), darkTrimMat);
-      skirtL.position.set(-0.91, 0.21, 0.08);
-      const skirtR = skirtL.clone();
-      skirtR.position.x = 0.91;
-      car.add(skirtL, skirtR);
-
-      const mirrorGeo = new THREE.BoxGeometry(0.24, 0.1, 0.14);
-      const mirL = new THREE.Mesh(mirrorGeo, bodyMat);
-      mirL.position.set(-1.0, 0.68, -0.52);
-      const mirR = mirL.clone();
-      mirR.position.x = 1.0;
-      car.add(mirL, mirR);
 
       const roof = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.24, 1.12), bodyMat);
       roof.position.set(0, 0.86, 0.05);
@@ -541,25 +528,9 @@
       rearGlass.rotation.x = -0.44;
       car.add(rearGlass);
 
-      const kidneyL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.08), new THREE.MeshBasicMaterial({ color: 0x05080f }));
-      kidneyL.position.set(-0.14, 0.36, -1.89);
-      const kidneyR = kidneyL.clone();
-      kidneyR.position.x = 0.14;
-      car.add(kidneyL, kidneyR);
-
-      const headBulbMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
-      const hL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.1, 0.08), headBulbMat);
-      hL.position.set(-0.62, 0.39, -1.86);
-      hL.rotation.y = 0.12;
-      const hR = hL.clone();
-      hR.position.x = 0.62;
-      hR.rotation.y = -0.12;
-      car.add(hL, hR);
-
       if (stripeColor !== null) {
         const st1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 2.8), new THREE.MeshBasicMaterial({ color: stripeColor }));
         st1.position.set(-0.24, 0.62, -0.15);
-        st1.rotation.x = 0.03;
         const st2 = st1.clone();
         st2.position.x = 0.24;
         car.add(st1, st2);
@@ -568,7 +539,6 @@
       if (isPlayer || !isPolice) {
         const wing = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.055, 0.28), darkTrimMat);
         wing.position.set(0, 0.88, 1.56);
-        wing.rotation.x = 0.08;
         const strutL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.14), darkTrimMat);
         strutL.position.set(-0.58, 0.72, 1.56);
         const strutR = strutL.clone();
@@ -576,31 +546,16 @@
         car.add(wing, strutL, strutR);
       }
 
-      const exMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
-      const exL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.22, 8), exMat);
-      exL.rotation.x = Math.PI / 2;
-      exL.position.set(-0.46, 0.2, 1.62);
-      const exR = exL.clone();
-      exR.position.x = 0.46;
-      car.add(exL, exR);
-
       const wheels = [];
-      const wGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.28, 16);
+      const wGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.28, 14);
       wGeo.rotateZ(Math.PI / 2);
       const wMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.82 });
-      const rimGeo = new THREE.CylinderGeometry(0.21, 0.21, 0.3, 12);
-      rimGeo.rotateZ(Math.PI / 2);
-      const rimMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.85, roughness: 0.2 });
-
       for (const wx of [-0.9, 0.9]) {
         for (const wz of [-1.15, 1.15]) {
-          const wGroup = new THREE.Group();
-          const tire = new THREE.Mesh(wGeo, wMat);
-          const rim = new THREE.Mesh(rimGeo, rimMat);
-          wGroup.add(tire, rim);
-          wGroup.position.set(wx, 0.35, wz);
-          car.add(wGroup);
-          wheels.push(wGroup);
+          const w = new THREE.Mesh(wGeo, wMat);
+          w.position.set(wx, 0.35, wz);
+          car.add(w);
+          wheels.push(w);
         }
       }
       car.userData.wheels = wheels;
@@ -616,7 +571,7 @@
       if (neonColor) {
         const neon = new THREE.Mesh(
           new THREE.PlaneGeometry(1.9, 3.5),
-          new THREE.MeshBasicMaterial({ color: neonColor, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
+          new THREE.MeshBasicMaterial({ color: neonColor, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
         );
         neon.rotation.x = -Math.PI / 2;
         neon.position.y = 0.03;
@@ -647,11 +602,79 @@
       return car;
     }
 
-    let playerMesh = createBMWCar({ ...BMW_GARAGE.m3gtr, isPlayer: true });
+    const gltfLoader = new THREE.GLTFLoader();
+    const loadedGltfCache = new Map();
+
+    function loadCarWithGltf(cfg, isPlayer = false) {
+      const wrapper = new THREE.Group();
+      const fallback = createFallbackBMW({ ...cfg, isPlayer });
+      wrapper.add(fallback);
+      wrapper.userData.wheels = fallback.userData.wheels || [];
+      wrapper.userData.flames = fallback.userData.flames || [];
+      wrapper.userData.tailMat = fallback.userData.tailMat || null;
+      wrapper.userData.siren = fallback.userData.siren || null;
+      wrapper.userData.laneX = 0;
+
+      if (!cfg.glbUrl) return wrapper;
+
+      const applyGltf = (sceneObj) => {
+        const cloned = sceneObj.clone(true);
+        cloned.scale.setScalar(cfg.scale || 1);
+        cloned.rotation.y = cfg.rotationY || 0;
+        cloned.position.y = cfg.yOffset || 0;
+        wrapper.remove(fallback);
+        wrapper.add(cloned);
+        if (isPlayer) {
+          document.getElementById("modelStatusLine").textContent = `3D Model: ${cfg.glbUrl} (GLTF aktif)`;
+        }
+        renderer.render(scene, camera);
+      };
+
+      if (loadedGltfCache.has(cfg.glbUrl)) {
+        applyGltf(loadedGltfCache.get(cfg.glbUrl));
+        return wrapper;
+      }
+
+      if (isPlayer) {
+        document.getElementById("modelStatusLine").textContent = `3D Model: ${cfg.glbUrl} yükleniyor...`;
+      }
+
+      gltfLoader.load(
+        cfg.glbUrl,
+        (gltf) => {
+          loadedGltfCache.set(cfg.glbUrl, gltf.scene);
+          applyGltf(gltf.scene);
+        },
+        undefined,
+        () => {
+          if (isPlayer) {
+            document.getElementById("modelStatusLine").textContent = "3D Model: .glb bulunamadı (Yedek 3D)";
+          }
+        }
+      );
+
+      return wrapper;
+    }
+
+    let playerMesh = new THREE.Group();
     playerMesh.position.set(0, 0, 3.6);
     scene.add(playerMesh);
 
-    let rivalMesh = createBMWCar({ bodyColor: 0xd946ef, stripeColor: 0xfef08a, neonColor: 0xd946ef, isPlayer: false });
+    function refreshPlayerVehicle(keepPos = true) {
+      const prevX = keepPos ? (playerMesh.userData.laneX || 0) : 0;
+      const prevZ = keepPos ? playerMesh.position.z : 3.6;
+      scene.remove(playerMesh);
+      const cfg = BMW_GARAGE[chosenCar] || BMW_GARAGE.m3gtr;
+      playerMesh = loadCarWithGltf(cfg, true);
+      playerMesh.position.set(prevX, 0, prevZ);
+      playerMesh.userData.laneX = prevX;
+      scene.add(playerMesh);
+      renderer.render(scene, camera);
+    }
+
+    refreshPlayerVehicle(false);
+
+    let rivalMesh = createFallbackBMW({ bodyColor: 0xd946ef, stripeColor: 0xfef08a, neonColor: 0xd946ef, isPlayer: false });
     rivalMesh.visible = false;
     scene.add(rivalMesh);
 
@@ -673,7 +696,7 @@
       const dataUrl = renderer.domElement.toDataURL("image/png");
       const a = document.createElement("a");
       a.href = dataUrl;
-      a.download = `bmw-nfsu2-${Date.now()}.png`;
+      a.download = `bmw-gltf-${Date.now()}.png`;
       a.click();
       triggerCallout("📸 EKRAN GÖRÜNTÜSÜ KAYDEDİLDİ");
     }
@@ -696,7 +719,7 @@
     let roadCurvePhase = 0;
     let calloutTimer = null;
 
-    let bestScore = Number(localStorage.getItem("bmw_nfsu2_best") || 0);
+    let bestScore = Number(localStorage.getItem("bmw_gltf_best") || 0);
     document.getElementById("bestVal").textContent = bestScore;
 
     function triggerCallout(text) {
@@ -737,7 +760,6 @@
       }).join("");
     }
 
-    // ==================== ONLINE 1V1 FIREBASE ====================
     async function fbGet(p) {
       const r = await fetch(`${DB_URL}/${p}.json`);
       return await r.json();
@@ -828,19 +850,12 @@
       } catch (_) {}
     }
 
-    // ==================== YARIŞ DÖNGÜSÜ ====================
     function startRace(mode = "solo") {
       gameMode = mode;
       setupSound();
       if (actx && actx.state === "suspended") actx.resume();
 
-      scene.remove(playerMesh);
-      const cfg = BMW_GARAGE[chosenCar] || BMW_GARAGE.m3gtr;
-      playerMesh = createBMWCar({ ...cfg, isPlayer: true });
-      playerMesh.position.set(0, 0, 3.6);
-      playerMesh.userData.laneX = 0;
-      scene.add(playerMesh);
-
+      refreshPlayerVehicle(false);
       rivalMesh.visible = mode === "online";
       document.getElementById("rivalHudBox").classList.toggle("hidden", mode !== "online");
       document.getElementById("modeTag").textContent = mode === "online" ? `1V1 • ${roomCode || ""}` : "SOLO";
@@ -868,7 +883,7 @@
       document.getElementById("nosVignette").style.opacity = "0";
       if (score > bestScore) {
         bestScore = score;
-        localStorage.setItem("bmw_nfsu2_best", String(bestScore));
+        localStorage.setItem("bmw_gltf_best", String(bestScore));
         document.getElementById("bestVal").textContent = bestScore;
       }
       document.getElementById("ovBadge").textContent = "WRECKED / YARIŞ SONU";
@@ -886,8 +901,8 @@
 
       const palette = [0xef4444, 0x10b981, 0xa855f7, 0xeab308];
       const mesh = forcePolice
-        ? createBMWCar({ bodyColor: 0x0f172a, stripeColor: 0xf8fafc, trimColor: 0x020617, isPolice: true })
-        : createBMWCar({ bodyColor: palette[Math.floor(Math.random() * palette.length)], stripeColor: null });
+        ? createFallbackBMW({ bodyColor: 0x0f172a, stripeColor: 0xf8fafc, trimColor: 0x020617, isPolice: true })
+        : createFallbackBMW({ bodyColor: palette[Math.floor(Math.random() * palette.length)], stripeColor: null });
 
       const z = -115;
       mesh.position.set(laneX + getCurveOffsetAtZ(z, roadCurvePhase), 0, z);
