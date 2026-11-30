@@ -116,27 +116,27 @@
         GLTF 3D GARAGE • BMW EDITION
       </div>
       <h2 id="ovTitle" class="hud-font text-2xl md:text-3xl font-bold italic uppercase text-white mb-1">BMW Seç</h2>
-      <p id="ovDesc" class="text-xs text-slate-400 mb-4">models/ klasöründeki .glb araçları yükler; dosya yoksa yedek 3D modele geçer.</p>
+      <p id="ovDesc" class="text-xs text-slate-400 mb-4">Yüklenen .glb araçları sahneye alır; dosya yoksa yedek 3D modele geçer.</p>
 
       <div class="grid grid-cols-3 gap-2 mb-4 text-left">
         <button type="button" id="card_m3gtr" onclick="selectCar('m3gtr')"
           class="car-card p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-400/10 transition">
           <div class="hud-font text-xs font-bold text-sky-300">M3 GTR</div>
-          <div class="text-[10px] text-slate-300">models/m3gtr.glb</div>
+          <div class="text-[10px] text-slate-300">./m3gtr.glb</div>
           <div class="mt-1 text-[9px] text-slate-400 hud-font">DENGELİ • GT KANAT</div>
         </button>
 
         <button type="button" id="card_m5" onclick="selectCar('m5')"
           class="car-card p-2.5 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
           <div class="hud-font text-xs font-bold text-amber-300">M5 E60</div>
-          <div class="text-[10px] text-slate-300">models/m5.glb</div>
+          <div class="text-[10px] text-slate-300">./m5.glb</div>
           <div class="mt-1 text-[9px] text-slate-400 hud-font">YÜKSEK SON HIZ</div>
         </button>
 
         <button type="button" id="card_m4" onclick="selectCar('m4')"
           class="car-card p-2.5 rounded-2xl border-2 border-slate-800 bg-slate-900/85 hover:border-slate-700 transition">
-          <div class="hud-font text-xs font-bold text-indigo-300">M4 COMP</div>
-          <div class="text-[10px] text-slate-300">models/m4.glb</div>
+          <div class="hud-font text-xs font-bold text-indigo-300">M4 CSL</div>
+          <div class="text-[10px] text-slate-300">./m4.glb</div>
           <div class="mt-1 text-[9px] text-slate-400 hud-font">KESKİN VİRAJ & NOS</div>
         </button>
       </div>
@@ -197,7 +197,7 @@
         name: "BMW M3 GTR",
         glbUrl: "./m3gtr.glb",
         scale: 1.0,
-        rotationY: 0,
+        rotationY: Math.PI,
         yOffset: 0,
         bodyColor: 0xdbe4ee,
         stripeColor: 0x1e40af,
@@ -213,9 +213,9 @@
       },
       m5: {
         name: "BMW M5 E60",
-        glbUrl: "./models/m5.glb",
+        glbUrl: "./m5.glb",
         scale: 1.0,
-        rotationY: 0,
+        rotationY: Math.PI,
         yOffset: 0,
         bodyColor: 0x1e293b,
         stripeColor: 0xf59e0b,
@@ -230,10 +230,10 @@
         nosBurn: 0.95
       },
       m4: {
-        name: "BMW M4 Comp",
-        glbUrl: "./models/m4.glb",
+        name: "BMW M4 CSL",
+        glbUrl: "./m4.glb",
         scale: 1.0,
-        rotationY: 0,
+        rotationY: Math.PI,
         yOffset: 0,
         bodyColor: 0x2563eb,
         stripeColor: 0x090d16,
@@ -384,12 +384,14 @@
     scene.background = new THREE.Color(0x1b102b);
     scene.fog = new THREE.FogExp2(0x1d122b, 0.011);
 
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 220);
-    camera.position.set(0, 3.85, 8.8);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.position.set(0, 2.35, 6.1);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
     root.appendChild(renderer.domElement);
 
     window.addEventListener("resize", () => {
@@ -404,12 +406,14 @@
     );
     scene.add(skyDome);
 
-    scene.add(new THREE.AmbientLight(0xb49fcc, 0.9));
-    const sunsetLight = new THREE.DirectionalLight(0xfdba74, 1.45);
-    sunsetLight.position.set(-14, 10, -45);
-    scene.add(sunsetLight);
+    scene.add(new THREE.AmbientLight(0xd8c7eb, 1.15));
+    const sunsetLight = new THREE.DirectionalLight(0xfdba74, 1.65);
+    sunsetLight.position.set(-14, 12, -45);
+    const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.85);
+    fillLight.position.set(10, 14, 15);
+    scene.add(sunsetLight, fillLight);
 
-    const headLight = new THREE.SpotLight(0xfef9c3, 1.9, 36, Math.PI / 5, 0.55, 1.1);
+    const headLight = new THREE.SpotLight(0xfef9c3, 1.8, 36, Math.PI / 5, 0.55, 1.1);
     headLight.position.set(0, 1.15, 2.2);
     headLight.target.position.set(0, 0, -18);
     scene.add(headLight, headLight.target);
@@ -1004,12 +1008,12 @@
         }
       }
 
-      const targetFov = boosting ? 75 : (62 + speed * 4.8);
+      const targetFov = boosting ? 72 : (60 + speed * 4.5);
       camera.fov += (targetFov - camera.fov) * 0.1;
       camera.updateProjectionMatrix();
-      camera.position.x += (playerMesh.position.x * 0.72 - camera.position.x) * 0.14;
-      camera.position.y = 3.85 + (boosting ? (Math.random() - 0.5) * 0.06 : 0);
-      camera.lookAt(playerMesh.position.x * 0.5 + getCurveOffsetAtZ(-24, roadCurvePhase) * 0.5, 1.05, -24);
+      camera.position.x += (playerMesh.position.x * 0.78 - camera.position.x) * 0.14;
+      camera.position.y = 2.35 + (boosting ? (Math.random() - 0.5) * 0.05 : 0);
+      camera.lookAt(playerMesh.position.x * 0.55 + getCurveOffsetAtZ(-24, roadCurvePhase) * 0.5, 1.35, -24);
       skyDome.position.copy(camera.position);
 
       document.getElementById("nosVignette").style.opacity = boosting ? "1" : "0";
